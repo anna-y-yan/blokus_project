@@ -12,7 +12,7 @@ from shape_definitions import ShapeKind
 Cell = Optional[tuple[int, ShapeKind]]
 Grid = list[list[Cell]]
 
-def print_board(blokus) -> None:
+def print_board(grid) -> None:
     """
     Prints the board to the screen
 
@@ -21,7 +21,6 @@ def print_board(blokus) -> None:
 
     Returns: None, prints board
     """
-    grid = blokus.grid
     nrows = len(grid)
     ncols = len(grid[0])
     
@@ -32,9 +31,7 @@ def print_board(blokus) -> None:
         crow = "|"
         for c in range(ncols):
             v = grid[r][c]
-            if (r, c) in blokus.start_positions:
-                crow += " ● "
-            elif v is None:
+            if v is None:
                 crow += "   "
             crow += "|"
         print(crow)
@@ -46,10 +43,9 @@ def print_board(blokus) -> None:
 
 if __name__ == "__main___":
     if len(sys.argv) == 2:
-        size = int(sys.argv[1])
-        start_pos = {(0,0), (1,1)}
-        blokus = BlokusStub(2, size, start_pos)
-        print_board(blokus)
+        board_size = int(sys.argv[1])
+        start_pos = set()
+        blokus = BlokusStub(2, board_size, start_pos)
+        print_board(blokus.grid)
     else:
         print("Usage: python3 src/tui.py BOARD_SIZE")
-    
