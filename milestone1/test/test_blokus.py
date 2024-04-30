@@ -1,0 +1,228 @@
+import pytest
+import random
+from typing import Optional
+
+from src import shape_definitions
+from src.shape_definitions import ShapeKind
+from src.piece import Shape, Piece
+from src.base import BlokusBase
+from src.blokus import Blokus
+from src.piece import Point
+
+
+def test_inheritance() -> None:
+    """Test that Blokus inherits from BlokusBase"""
+    assert issubclass(Blokus, BlokusBase)
+
+def test_init_blokus(num_player: int, 
+            size: int, start_positions: set[tuple[int, int]]) -> None:
+    """Test a random Blokus instance"""
+    blokus = Blokus(num_player, size, start_positions)
+    assert blokus.size == size
+    assert blokus.start_positions == start_positions
+    assert blokus.num_players == num_player
+    assert blokus.curr_player == 1
+    assert len(blokus.grid) == size and len(blokus.grid[0]) == size
+    assert not blokus.game_over
+
+def test_init_blokus_mini_1() -> None:
+    test_init_blokus(1, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+    
+def test_init_blokus_mini_2() -> None:
+    test_init_blokus(2, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+
+def test_init_blokus_mono() -> None:
+    test_init_blokus(1, 11, {(5, 5)})
+
+def test_init_blokus_duo_2() -> None:
+    test_init_blokus(2, 14, {(4, 4), (9, 9)})
+
+
+def test_shapes_loaded() -> None:
+    """Test that all shapes have been loaded correctly"""
+    blokus = Blokus(2, 14, {(4, 4), (9, 9)})
+    assert len(blokus.shapes) == 21
+
+    expected_shapes: dict[ShapeKind, Shape] = {
+        ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
+        ShapeKind.TWO: Shape(ShapeKind.TWO, (0, 0), True, [(0, 0), (0, 1)]),
+        ShapeKind.THREE: Shape(ShapeKind.THREE, (0, 1), True, [(0, -1), 
+    (0, 0), (0, 1)]),
+        ShapeKind.C: Shape(ShapeKind.C, (0, 0), True, [(0, 0), (0, 1), (1, 0)]),
+        ShapeKind.FOUR: Shape(ShapeKind.FOUR, (0, 1), True, [(0, -1), 
+    (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, -1), (-1, 0),
+    (0, 0), (1, 0)]),
+        ShapeKind.S: Shape(ShapeKind.S, (0, 1), True, [(0, 0), (0, 1), (1, -1),
+    (1, 0)]),
+        ShapeKind.LETTER_O: Shape(ShapeKind.LETTER_O, (0, 0), False, [(0, 0), 
+    (0, 1), (1, 0), (1, 1)]),
+        ShapeKind.A: Shape(ShapeKind.A, (1, 1), True, [(-1, 0), 
+    (0, -1), (0, 0), (0, 1)]),
+        ShapeKind.F: Shape(ShapeKind.F, (1, 1), True, [(-1, 0), (-1, 1), 
+    (0, -1), (0, 0), (1, 0)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2),
+    (0, -1), (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0), (-1, 0),
+    (0, 0), (1, 0), (1, 1)]),
+        ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, 1), (0, 0),
+    (0, 1), (1, 0), (2, 0)]),
+        ShapeKind.P: Shape(ShapeKind.P, (1, 1), True, [(-1, -1), 
+    (-1, 0), (0, -1), (0, 0), (1, -1)]),
+        ShapeKind.T: Shape(ShapeKind.T, (1, 1), True, [(-1, -1), (-1, 0),
+    (-1, 1), (0, 0), (1, 0)]),
+        ShapeKind.U: Shape(ShapeKind.U, (1, 1), True, [(-1, -1), (-1, 1),
+    (0, -1), (0, 0), (0, 1)]),
+        ShapeKind.V: Shape(ShapeKind.V, (1, 1), True, [(-1, 1), 
+    (0, 1), (1, -1), (1, 0), (1, 1)]),
+        ShapeKind.W: Shape(ShapeKind.W, (1, 1), True, [(-1, 1), (0, 0), (0, 1),
+    (1, -1), (1, 0)]),
+        ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -1),
+    (0, 0), (0, 1), (1, 0)]),
+        ShapeKind.Y: Shape(ShapeKind.Y, (1, 1), True, [(-1, 0), (0, -1), 
+    (0, 0), (1, 0), (2, 0)]),
+        ShapeKind.Z: Shape(ShapeKind.Z, (1, 1), True, [(-1, -1), 
+    (-1, 0), (0, 0), (1, 0), (1, 1)]),
+    }
+    
+    for shape_kind, shape in blokus.shapes.items():
+        expected = expected_shapes[shape_kind]
+        assert shape_kind in blokus.shapes
+        assert shape_kind == expected.kind
+        assert shape.origin == expected.origin
+        assert shape.can_be_transformed == expected.can_be_transformed
+        assert shape.squares == expected.squares
+
+
+def test_some_flipped_shapes() -> None:
+    """Test that at least three shapes can be flipped correctly via
+    Shape.flip_horizontally method"""
+    blokus = Blokus(2, 14, {(4, 4), (9, 9)})
+
+    test_shapes: dict[ShapeKind, Shape] = {
+        ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, 0), (-1, 1), 
+    (0, 0), (1, 0)]),
+        ShapeKind.A: Shape(ShapeKind.A, (1, 1), True, [(-1, 0), 
+    (0, -1), (0, 0), (0, 1)]),
+        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0, -1, 0), 
+    (0, 0), (1, -1), (1, 0)]),
+        ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, -1), (0, -1),
+    (0, 0), (1, 0), (2, 0)]),
+    }
+    
+    for shape_kind, shape in blokus.shapes.items():
+        assert shape_kind in blokus.shapes
+        assert shape.flip_horizontally == test_shapes[shape_kind].squares
+
+
+def test_some_left_rotated_shapes() -> None:
+    """Test that at least three shapes can be rotated leftward by 90 degrees
+    via the Shape.rotate_left method"""
+
+    blokus = Blokus(1, 11, {(5, 5)})
+
+    test_shapes: dict[ShapeKind, Shape] = {
+        ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2), (0, -1),
+    (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(0, -1),
+    (0, 0), (0, 1), (1, -1)]),
+        ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -2),
+    (0, 0), (0, 2), (1, 0)]),
+    }
+
+    for shape_kind, shape in blokus.shapes.items():
+        assert shape_kind in blokus.shapes
+        assert shape.rotate_left == test_shapes[shape_kind].squares
+
+
+def test_some_right_rotated_shapes() -> None:
+    """Test that at least three shapes can be rotated rightward by 90 degrees
+    via the Shape.rotate_right method"""
+
+    blokus = Blokus(1, 11, {(5, 5)})
+
+    test_shapes: dict[ShapeKind, Shape] = {
+        ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2), (0, -1),
+    (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, 2), (0, -2),
+    (0, 0), (0, 2)]),
+        ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -2),
+    (0, 0), (0, 2), (1, 0)]),
+        ShapeKind.Y: Shape(ShapeKind.Y, (1, 1), True, [(-1, 0), (-4, 0), 
+    (-2, 0), (2, 0)]),
+    }
+
+    for shape_kind, shape in blokus.shapes.items():
+        assert shape_kind in blokus.shapes
+        assert shape.rotate_right == test_shapes[shape_kind].squares
+
+
+def test_some_cardinal_neighbors() -> None:
+    """Test if Piece.cardinal_neighbors correctly computes the cardinal 
+    neighbors of at least three kinds of pieces. """
+
+    blokus = Blokus(2, 14, {(4, 4), (9, 9)})
+
+    expected: dict[ShapeKind, set[Point]] = {
+        ShapeKind.ONE: set((1, 0), (0, 1)),
+        ShapeKind.TWO: set((1, 0), (1, 1), (0, 2)),
+        ShapeKind.SEVEN: set((1, 0), (0, 2), (1, 2), (2, 2), (2, 0), (3, 1)),
+        ShapeKind.LETTER_O: set((0, 2), (1, 2), ((2, 0), (2, 1))),
+    }
+
+    for shape_kind, shape in blokus.shapes.items():
+        piece = Piece(shape, face_up = True, rotation = 0)
+        piece.set_anchor((0, 0))
+        assert piece.cardinal_neighbors() == expected[shape_kind]
+
+
+def test_some_intercardinal_neighbors() -> None:
+    """Test if Piece.intercardinal_neighbors correctly computes the cardinal 
+    neighbors of at least three kinds of pieces."""
+
+    blokus = Blokus(2, 14, {(4, 4), (9, 9)})
+
+    expected: dict[ShapeKind, set[Point]] = {
+        ShapeKind.ONE: set((3, 3), (3, 5), (3, 5), (5, 5)),
+        ShapeKind.TWO: set((3, 3), (3, 5), (5, 3), (5, 6)),
+        ShapeKind.SEVEN: set(),
+        ShapeKind.LETTER_O: set(),
+    }
+
+    for shape_kind, shape in blokus.shapes.items():
+        piece = Piece(shape, face_up = True, rotation = 0)
+        piece.set_anchor((4, 4))
+        assert piece.intercardinal_neighbors() == expected[shape_kind]
+
+def test_one_player_blokus_mini_game():
+    """In a one-player Blokus mini game configuration, test that the player
+    can place two or more pieces before retiring."""
+    
+    blokus = Blokus(1, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+
+    assert not blokus.game_over
+    assert blokus.curr_player == 1
+    
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])  
+    piece1.set_anchor((0, 0))
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO]) 
+    piece2.set_anchor((0, 1))
+    
+    assert blokus.maybe_place(piece1)
+    assert blokus.maybe_place(piece2)
+    
+    blokus.retire()
+    
+    assert blokus.game_over
+    
+    assert blokus.winners == [1]
+
+    assert blokus.get_score(1) == 2
+
+    test_one_player_blokus_mini_game()
+
+
+
