@@ -81,8 +81,25 @@ class Shape:
         Create a Shape based on its string representation
         in shape_definitions.py. See that file for details.
         """
-        # TODO
-        raise NotImplementedError
+        from shape_definitions import ShapeKind, definitions
+        from textwrap import dedent
+        str_shape = definition
+        can_be_transformed = "O" in str_shape
+        if not can_be_transformed: 
+            origin = (0,0)
+        else:
+            dedent_str_shape = dedent(str_shape)
+            shape_as_lst = dedent_str_shape.split('\n')[1:]
+            squares = []
+            for i, row in enumerate(shape_as_lst):
+                if "O" in row:
+                    origin = (i, row.index("O"))
+                if "@" in row:
+                    origin = (i, row.index("@"))
+                for j, char in enumerate(row):
+                    if char in {"X", "O"}:
+                        squares.append((i, j))
+        return Shape(kind, origin, can_be_transformed, squares)
 
     def flip_horizontally(self) -> None:
         """
