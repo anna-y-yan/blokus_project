@@ -1,8 +1,8 @@
 # CMSC 14200 Course Project
 
 Team members:
-- Anna Yan (annayan)
-- Shulin Yan (shuliny)
-- Mona Mao (xuanhui)
-- Harry Guo (harryguo)
+- TUI: Anna Yan (annayan)
+- QA: Shulin Yan (shuliny)
+- GUI: Mona Mao (xuanhui)
+- Bot: Harry Guo (harryguo)
 
