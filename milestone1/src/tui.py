@@ -24,26 +24,29 @@ def print_board(blokus: BlokusStub) -> None:
     ncols = len(grid[0])
 
     #Makes the top row 
-    print("┌" + ("───┬" * (ncols-1)) + "───┐")
+    print(Fore.BLUE + "┌" + ("───┬" * (ncols-1)) + "───┐")
 
     for r in range(nrows):
         crow = "|"
         for c in range(ncols):
-            #v = grid[r][c]
-            v = None
+            v = grid[r][c]
             if v is None:
                 crow += "   "
-            crow += "|"
+            else:
+                player, piece_shape = v
+                if player == 1:
+                    crow += Fore.RED + Style.BRIGHT + " ▀ "
+                if player == 2:
+                    crow += Fore.YELLOW + Style.BRIGHT + " ▀ "
+            crow += Fore.BLUE + Style.NORMAL + "|"
         print(crow)
         if r < nrows - 1:
-            print("├" + ("───┼" * (ncols-1)) + "───┤")
+            print(Fore.BLUE + "├" + ("───┼" * (ncols-1)) + "───┤")
         else:
-            print("└" + ("───┴" * (ncols-1)) + "───┘")
+            print(Fore.BLUE + "└" + ("───┴" * (ncols-1)) + "───┘")
 
 if __name__ == '__main__':
     blokus: BlokusStub
-
-    print("name == main")
 
     if len(sys.argv) == 2:
         board_size = int(sys.argv[1])
