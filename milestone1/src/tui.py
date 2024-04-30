@@ -2,10 +2,8 @@
 TUI for Blokus
 """
 import sys
-import time
 from typing import Optional
 
-import click
 from colorama import Fore, Style
 
 from fakes import BlokusStub
@@ -14,18 +12,15 @@ from shape_definitions import ShapeKind
 Cell = Optional[tuple[int, ShapeKind]]
 Grid = list[list[Cell]]
 
-def print_board() -> None:
+def print_board(blokus) -> None:
     """
     Prints the board to the screen
 
     Inputs:
-        grid: The board to print
+        blockus: The blokus game to print
 
-    Returns: None
+    Returns: None, prints board
     """
-    size = int(sys.argv[1])
-    start_pos = {(0,0), (1,1)}
-    blokus = BlokusStub(2, size, start_pos)
     grid = blokus.grid
     nrows = len(grid)
     ncols = len(grid[0])
@@ -50,4 +45,11 @@ def print_board() -> None:
             print("└" + ("───┴" * (ncols-1)) + "───┘")
 
 if __name__ == "__main___":
-    print_board()
+    if len(sys.argv) == 2:
+        size = int(sys.argv[1])
+        start_pos = {(0,0), (1,1)}
+        blokus = BlokusStub(2, size, start_pos)
+        print_board(blokus)
+    else:
+        print("Usage: python3 src/tui.py BOARD_SIZE")
+    
