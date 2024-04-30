@@ -197,7 +197,8 @@ def test_some_intercardinal_neighbors() -> None:
         piece.set_anchor((4, 4))
         assert piece.intercardinal_neighbors() == expected[shape_kind]
 
-def test_one_player_blokus_mini_game():
+
+def test_one_player_blokus_mini_game() -> None:
     """In a one-player Blokus mini game configuration, test that the player
     can place two or more pieces before retiring."""
     
@@ -223,6 +224,47 @@ def test_one_player_blokus_mini_game():
     assert blokus.get_score(1) == 2
 
     test_one_player_blokus_mini_game()
+
+
+def test_two_player_blokus_mini_game() -> None:
+    """In a two-player Blokus mini game configuration, test that the player
+    can place two or more pieces before retiring."""
+
+    blokus = Blokus(2, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+
+    assert not blokus.game_over
+
+    assert blokus.curr_player == 1
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])  
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    assert blokus.curr_player == 2
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO]) 
+    piece2.set_anchor((4, 4))
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.curr_player == 1
+    piece3 = Piece(blokus.shape[ShapeKind.THREE])
+    piece3.set_anchor((1, 1))
+    assert blokus.maybe_place(piece3)
+
+    blokus.retire()
+    assert not blokus.game_over
+
+    assert blokus.curr_player == 2
+    piece4 = Piece(blokus.shape[ShapeKind.FOUR])
+    piece4.set_anchor((2, 3))
+    assert blokus.maybe_place(piece4)
+    blokus.retire()
+    
+    assert blokus.game_over
+    
+    assert blokus.winners == [1, 2]
+
+    assert blokus.get_score(1) == blokus.get_score(2)
+
+    test_two_player_blokus_mini_game()
 
 
 
