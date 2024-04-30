@@ -248,7 +248,7 @@ class BlokusStub(BlokusBase):
 
 #
 # Your BlokusFake implementation goes here
-#
+from shape_definitions import definitions, ShapeKind
 class BlokusFake(BlokusBase):
     """
     Stub implementation of BlokusBase.
@@ -288,30 +288,71 @@ class BlokusFake(BlokusBase):
     _grid: Grid
     _num_moves: int
     # Imports and dependencies
-from shape_definitions import definitions, ShapeKind
+
 
 # Assume BlokusBase is properly imported or defined elsewhere
 # from base import BlokusBase
-
-class BlokusFakes(BlokusBase):
     """Extended BlokusBase with specific rules and behaviors."""
     def __init__(self, num_players: int, size: int, start_positions: set[tuple[int, int]]):
         if num_players not in {1, 2}:
             raise ValueError("Number of players should be either 1 or 2.")
         super().__init__(num_players, size, start_positions)
-        self._shapes = self.load_shapes()
+        self._shapes = {}
+        self._size = size
         self._grid = [[None for _ in range(size)] for _ in range(size)]
         self._current_player = 1
         self._retired_players = set()
         self._game_over = False
 
+        
     @property
     def shapes(self) -> dict[ShapeKind, Shape]:
         """
         Returns a dictionary of shape kinds to Shape objects as defined in the game.
         See BlokusBase for more details.
         """
-        return self._shapes
+        shapes: dict[ShapeKind, Shape] = {
+        ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
+        ShapeKind.TWO: Shape(ShapeKind.TWO, (0, 0), True, [(0, 0), (0, 1)]),
+        ShapeKind.THREE: Shape(ShapeKind.THREE, (0, 1), True, [(0, -1), 
+    (0, 0), (0, 1)]),
+        ShapeKind.C: Shape(ShapeKind.C, (0, 0), True, [(0, 0), (0, 1), (1, 0)]),
+        ShapeKind.FOUR: Shape(ShapeKind.FOUR, (0, 1), True, [(0, -1), 
+    (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, -1), (-1, 0),
+    (0, 0), (1, 0)]),
+        ShapeKind.S: Shape(ShapeKind.S, (0, 1), True, [(0, 0), (0, 1), (1, -1),
+    (1, 0)]),
+        ShapeKind.LETTER_O: Shape(ShapeKind.LETTER_O, (0, 0), False, [(0, 0), 
+    (0, 1), (1, 0), (1, 1)]),
+        ShapeKind.A: Shape(ShapeKind.A, (1, 1), True, [(-1, 0), 
+    (0, -1), (0, 0), (0, 1)]),
+        ShapeKind.F: Shape(ShapeKind.F, (1, 1), True, [(-1, 0), (-1, 1), 
+    (0, -1), (0, 0), (1, 0)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2),
+    (0, -1), (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0), (-1, 0),
+    (0, 0), (1, 0), (1, 1)]),
+        ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, 1), (0, 0),
+    (0, 1), (1, 0), (2, 0)]),
+        ShapeKind.P: Shape(ShapeKind.P, (1, 1), True, [(-1, -1), 
+    (-1, 0), (0, -1), (0, 0), (1, -1)]),
+        ShapeKind.T: Shape(ShapeKind.T, (1, 1), True, [(-1, -1), (-1, 0),
+    (-1, 1), (0, 0), (1, 0)]),
+        ShapeKind.U: Shape(ShapeKind.U, (1, 1), True, [(-1, -1), (-1, 1),
+    (0, -1), (0, 0), (0, 1)]),
+        ShapeKind.V: Shape(ShapeKind.V, (1, 1), True, [(-1, 1), 
+    (0, 1), (1, -1), (1, 0), (1, 1)]),
+        ShapeKind.W: Shape(ShapeKind.W, (1, 1), True, [(-1, 1), (0, 0), (0, 1),
+    (1, -1), (1, 0)]),
+        ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -1),
+    (0, 0), (0, 1), (1, 0)]),
+        ShapeKind.Y: Shape(ShapeKind.Y, (1, 1), True, [(-1, 0), (0, -1), 
+    (0, 0), (1, 0), (2, 0)]),
+        ShapeKind.Z: Shape(ShapeKind.Z, (1, 1), True, [(-1, -1), 
+    (-1, 0), (0, 0), (1, 0), (1, 1)]),
+    }
+        return shapes
 
     @property
     def size(self) -> int:
@@ -343,7 +384,7 @@ class BlokusFakes(BlokusBase):
         Returns the current player number.
         See BlokusBase for more details.
         """
-        return self._curr_player
+        return self._current_player
 
     @property
     def retired_players(self) -> set[int]:
