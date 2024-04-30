@@ -36,7 +36,7 @@ class BlokusBase(ABC):
         self,
         num_players: int,
         size: int,
-        start_positions: set[Point],
+        start_positions: set[Point]
     ) -> None:
         """
         Subclasses should have constructors which accept these

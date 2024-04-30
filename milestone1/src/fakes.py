@@ -71,7 +71,7 @@ class BlokusStub(BlokusBase):
         self._grid = [[None] * size for _ in range(size)]
         self._num_moves = 0
         self._simulate_two_moves()
-
+        
     def _load_shapes(self) -> dict[ShapeKind, Shape]:
         """
         Rather than reading in the representations of shapes
