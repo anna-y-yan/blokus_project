@@ -12,7 +12,7 @@ from shape_definitions import ShapeKind
 Cell = Optional[tuple[int, ShapeKind]]
 Grid = list[list[Cell]]
 
-def print_board(grid) -> None:
+def print_board(grid: Grid) -> None:
     """
     Prints the board to the screen
 
@@ -23,7 +23,7 @@ def print_board(grid) -> None:
     """
     nrows = len(grid)
     ncols = len(grid[0])
-    
+
     #Makes the top row 
     print("┌" + ("───┬" * (ncols-1)) + "───┐")
 
@@ -41,7 +41,7 @@ def print_board(grid) -> None:
         else:
             print("└" + ("───┴" * (ncols-1)) + "───┘")
 
-if __name__ == "__main___":
+if __name__ == '__main___':
     if len(sys.argv) == 2:
         board_size = int(sys.argv[1])
         start_pos = set()
