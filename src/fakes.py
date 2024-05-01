@@ -469,9 +469,6 @@ class BlokusFake(BlokusBase):
         return not self.any_wall_collisions(piece) and not self.any_collisions(piece)
 
     def maybe_place(self, piece: Piece) -> bool:
-        #raise value error if piece not in remaining_pieces
-        #if piece.shape.kind not in self.remaining_shapes(self._current_player):
-            #raise ValueError
         if self.legal_to_place(piece):
             for r, c in piece.squares():
                 self._grid[r][c] = (self._current_player, piece.shape.kind)
