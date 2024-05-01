@@ -329,8 +329,8 @@ class BlokusFake(BlokusBase):
     (0, -1), (0, 0), (0, 1)]),
         ShapeKind.F: Shape(ShapeKind.F, (1, 1), True, [(-1, 0), (-1, 1), 
     (0, -1), (0, 0), (1, 0)]),
-        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2),
-    (0, -1), (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (2, 0), True, [(-2, 0), 
+    (-1, 0), (0, 0), (1, 0), (2, 0)]),
         ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0), (-1, 0),
     (0, 0), (1, 0), (1, 1)]),
         ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, 1), (0, 0),
@@ -444,9 +444,7 @@ class BlokusFake(BlokusBase):
         for (r, c) in piece.shape.squares:
             board_r = r + x
             board_c = c + y
-            print(f"checking square at({r}, {c}) translated to ({board_r}, {board_c})")
             if not (0 <= board_r < self.size and 0 <= board_c < self.size):
-                print(f"Collision detected at ({board_r}, {board_c})")
                 return True
         return False
 
