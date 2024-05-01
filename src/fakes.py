@@ -310,7 +310,7 @@ class BlokusFake(BlokusBase):
         for i in range(self.num_players):
             self.all_remaining[i + 1] = list(definitions.keys())
 
-   
+
     @property
     def shapes(self) -> dict[ShapeKind, Shape]:
         """
@@ -411,21 +411,30 @@ class BlokusFake(BlokusBase):
 
     @property
     def game_over(self):
-        all_retired = all(player in self._retired_players for player in range(1, self._num_players + 1))
-        no_pieces_left = all(len(self._played_shapes[player]) == len(self.shapes) for player in range(1, self._num_players + 1) if player not in self._retired_players)
+        """Returns whether or not the game is over. A game is over
+        when every player is either retired or has played all
+        their pieces."""
+        
+        all_retired = all(player
+    in self._retired_players for player in range(1, self._num_players + 1))
+        no_pieces_left = all(
+    len(self._played_shapes[player]) == len(self.shapes) for player in range(
+        1, self._num_players + 1) if player not in self._retired_players)
 
         game_over_condition = all_retired or no_pieces_left
         if not game_over_condition:
             print(f"Not all players have retired: {self._retired_players}")
             for player in range(1, self._num_players + 1):
                 if player not in self._retired_players:
-                    print(f"Player {player} pieces left: {set(self.shapes.keys()) - self._played_shapes[player]}")
+                    print(f"Player {player} pieces left: {set(
+                        self.shapes.keys()) - self._played_shapes[player]}")
         return game_over_condition
 
 
     @property
     def winners(self):
-        """Determine winners based on their active participation and retirement status."""
+        """Determine winners based on their 
+        active participation and retirement status."""
 
         active_or_effective_players = {
             player: self.get_score(player) 
@@ -437,12 +446,30 @@ class BlokusFake(BlokusBase):
             return list(self._retired_players) 
         
         max_score = max(active_or_effective_players.values())
-        return [player for player, score in active_or_effective_players.items() if score == max_score]
+        return [player for player,
+            score in active_or_effective_players.items() if score == max_score]
 
     def remaining_shapes(self, player: int) -> list[ShapeKind]:
+        """
+        Compute the remaining shapes that aren't played
+
+        Inputs:
+            player: the player to check
+        
+        Return [list[ShapeKind]]: the list of shapes that are not played.
+        """
         return self.all_remaining[player]
     
     def any_wall_collisions(self, piece: Piece) -> bool:
+        """ 
+        Check if the piece is outside of the board.
+
+        Inputs:
+            piece [Piece]: the piece to be played
+        
+        Returns [bool]: True if the piece collides with the wall,
+        False otherwise.
+        """
         if piece.anchor is None:
             raise ValueError("The anchor of the piece is None")
         if piece.shape.kind not in self.remaining_shapes(self._current_player):
@@ -457,6 +484,15 @@ class BlokusFake(BlokusBase):
         return False
 
     def any_collisions(self, piece: Piece) -> bool:
+        """
+        Check if the piece to be played is alread played or outside of the board
+
+        Inputs:
+            piece [Piece]: the piece to be played
+        
+        Returns [bool]: True if a collision as described above occurs,
+        False otherwise.
+        """
         if self.any_wall_collisions(piece):
             return True
         x, y = piece.anchor
@@ -468,11 +504,26 @@ class BlokusFake(BlokusBase):
         return False
 
     def legal_to_place(self, piece: Piece) -> bool:
+        """Determine if the piece can be played on the board
+
+        Inputs:
+            piece [Piece]: the piece to be played
+        
+        Returns [bool]: True if the piece can be placed, False otherwise.
+        """
         if piece.shape.kind not in self.remaining_shapes(self._current_player):
             raise ValueError("Shape has already been played or is not allowed.")
         return not self.any_wall_collisions(piece) and not self.any_collisions(piece)
 
     def maybe_place(self, piece: Piece) -> bool:
+        """
+        Place the piece on the board if it fits legal_to_place
+
+        Inputs:
+            piece [Piece]: the piece to be played
+        
+        Return True if the piece is placed on the board, False otherwise.
+        """
         if piece.shape.kind in self._played_shapes[self._current_player]:
             raise ValueError("This shape has already been played by this player.")
 
@@ -500,7 +551,6 @@ class BlokusFake(BlokusBase):
             self._current_player = (self._current_player % self._num_players) + 1
 
 
-    
     def retire(self):
         """Mark the current player as retired and advance to next player."""
         self._retired_players.add(self._current_player)
@@ -514,7 +564,13 @@ class BlokusFake(BlokusBase):
     def get_score(self, player: int) -> int:
         """
         Calculate the score for a given player based on the pieces they have not placed.
-        This example uses the number of squares each unplaced piece covers as the scoring metric.
+        This example uses the number of squares 
+        each unplaced piece covers as the scoring metric.
+
+        Inputs:
+            player [int]: the player
+        
+        Returns [int]: the score of the player.
         """
         pieces_placed = self._played_shapes[player]
         all_possible_pieces = set(self.shapes.keys())
@@ -522,8 +578,6 @@ class BlokusFake(BlokusBase):
 
         score = -sum(len(self.shapes[kind].squares) for kind in pieces_not_placed)
         return score
-
-
 
     def available_moves(self):
         raise NotImplementedError("Available moves functionality not implemented.")
