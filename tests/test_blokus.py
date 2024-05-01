@@ -2,6 +2,7 @@ import pytest
 import random
 from typing import Optional
 
+import shape_definitions
 from shape_definitions import ShapeKind
 from piece import Shape, Piece
 from base import BlokusBase
@@ -169,10 +170,10 @@ def test_some_cardinal_neighbors() -> None:
     blokus = Blokus(2, 14, {(4, 4), (9, 9)})
 
     expected: dict[ShapeKind, set[Point]] = {
-        ShapeKind.ONE: set((1, 0), (0, 1)),
-        ShapeKind.TWO: set((1, 0), (1, 1), (0, 2)),
-        ShapeKind.SEVEN: set((1, 0), (0, 2), (1, 2), (2, 2), (2, 0), (3, 1)),
-        ShapeKind.LETTER_O: set((0, 2), (1, 2), ((2, 0), (2, 1))),
+        ShapeKind.ONE: {(1, 0), (0, 1)},
+        ShapeKind.TWO: {(1, 0), (1, 1), (0, 2)},
+        ShapeKind.SEVEN: {(1, 0), (0, 2), (1, 2), (2, 2), (2, 0), (3, 1)},
+        ShapeKind.LETTER_O: {(0, 2), (1, 2), (2, 0), (2, 1)},
     }
 
     for shape_kind, shape in blokus.shapes.items():
@@ -188,10 +189,12 @@ def test_some_intercardinal_neighbors() -> None:
     blokus = Blokus(2, 14, {(4, 4), (9, 9)})
 
     expected: dict[ShapeKind, set[Point]] = {
-        ShapeKind.ONE: set((3, 3), (3, 5), (3, 5), (5, 5)),
-        ShapeKind.TWO: set((3, 3), (3, 5), (5, 3), (5, 6)),
-        ShapeKind.SEVEN: set(),
-        ShapeKind.LETTER_O: set(),
+        ShapeKind.ONE: {(3, 3), (3, 5), (3, 5), (5, 5)},
+        ShapeKind.TWO: {(3, 3), (3, 5), (5, 3), (5, 6)},
+        ShapeKind.SEVEN: {(3, 3), (3, 5), (3, 7), (4, 2), (4, 3), (4, 5),
+                          (5, 3), (5, 5), (6, 3), (6, 5)},
+        ShapeKind.LETTER_O: {(3, 3), (3, 5), (3, 6), (5, 3), (5, 6), (6, 3),
+                             (6, 5), (6, 6)},
     }
 
     for shape_kind, shape in blokus.shapes.items():
