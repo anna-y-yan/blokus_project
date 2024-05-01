@@ -2,12 +2,11 @@ import pytest
 import random
 from typing import Optional
 
-from src import shape_definitions
-from src.shape_definitions import ShapeKind
-from src.piece import Shape, Piece
-from src.base import BlokusBase
-from src.blokus import Blokus
-from src.piece import Point
+import shape_definitions
+from shape_definitions import ShapeKind
+from piece import Shape, Piece, Point
+from base import BlokusBase
+from blokus import Blokus
 
 
 def test_inheritance() -> None:
