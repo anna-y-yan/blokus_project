@@ -2,7 +2,7 @@
 Blokus Class 
 """
 from base import BlokusBase, Grid
-from milestone1.src.piece import Point
+from src.piece import Point
 from typing import Optional
 from shape_definitions import ShapeKind
 from piece import Point, Shape, Piece
