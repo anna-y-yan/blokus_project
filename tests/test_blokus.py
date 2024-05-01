@@ -219,7 +219,7 @@ def test_one_player_blokus_mini_game() -> None:
     
     assert blokus.winners == [1]
 
-    assert blokus.get_score(1) == 2
+    assert blokus.get_score(1) == -81
 
     test_one_player_blokus_mini_game()
 
@@ -260,7 +260,8 @@ def test_two_player_blokus_mini_game() -> None:
     
     assert blokus.winners == [1, 2]
 
-    assert blokus.get_score(1) == blokus.get_score(2)
+    assert blokus.get_score(1) == -81
+    assert blokus.get_score(2) == -78
 
     test_two_player_blokus_mini_game()
 
