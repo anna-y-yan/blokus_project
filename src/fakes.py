@@ -304,8 +304,13 @@ class BlokusFake(BlokusBase):
         self._retired_players = set()
         self._game_over = False
         self._played_shapes = {player: set() for player in range(1, num_players+1)}
-
         
+        #added attribute to keep track of remaining_shapes of players
+        self.all_remaining = {}
+        for i in range(self.num_players):
+            self.all_remaining[i + 1] = list(definitions.keys())
+
+   
     @property
     def shapes(self) -> dict[ShapeKind, Shape]:
         """
@@ -418,7 +423,6 @@ class BlokusFake(BlokusBase):
         return game_over_condition
 
 
-
     @property
     def winners(self):
         """Determine winners based on their active participation and retirement status."""
@@ -436,7 +440,7 @@ class BlokusFake(BlokusBase):
         return [player for player, score in active_or_effective_players.items() if score == max_score]
 
     def remaining_shapes(self, player: int) -> list[ShapeKind]:
-        return list(definitions.keys())
+        return self.all_remaining[player]
     
     def any_wall_collisions(self, piece: Piece) -> bool:
         if piece.anchor is None:
