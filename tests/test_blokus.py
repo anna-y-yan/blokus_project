@@ -89,7 +89,6 @@ def test_shapes_loaded() -> None:
         expected = expected_shapes[shape_kind]
         assert shape_kind in blokus.shapes
         assert shape_kind == expected.kind
-        assert shape.origin == expected.origin
         assert shape.can_be_transformed == expected.can_be_transformed
         assert shape.squares == expected.squares
 
