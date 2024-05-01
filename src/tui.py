@@ -21,6 +21,7 @@ def print_board(blokus: BlokusStub) -> None:
     Returns: None, prints board
     """
     grid = blokus.grid
+    board_start_pos = blokus.start_positions
     nrows = len(grid)
     ncols = len(grid[0])
 
@@ -32,7 +33,10 @@ def print_board(blokus: BlokusStub) -> None:
         for c in range(ncols):
             v = grid[r][c]
             if v is None:
-                crow += "   "
+                if (r, c) in board_start_pos:
+                    crow += Fore.BLUE + Style.BRIGHT + " ● "
+                else:
+                    crow += "   "
             else:
                 player, piece_shape = v
                 if player == 1:
