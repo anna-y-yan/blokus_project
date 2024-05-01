@@ -439,11 +439,14 @@ class BlokusFake(BlokusBase):
             raise ValueError("The anchor of the piece is None")
         if piece.shape.kind not in self.remaining_shapes(self._current_player):
             raise ValueError(f"The piece is played already by player {self._current_player}")
+
         x, y = piece.anchor
-        for (r, c) in piece.shape.squares():
+        for (r, c) in piece.shape.squares:
             board_r = r + x
             board_c = c + y
-            if board_r < 0 or board_c < 0 or board_r >= self.size or board_c >= self.size:
+            print(f"checking square at({r}, {c}) translated to ({board_r}, {board_c})")
+            if not (0 <= board_r < self.size and 0 <= board_c < self.size):
+                print(f"Collision detected at ({board_r}, {board_c})")
                 return True
         return False
 
@@ -451,7 +454,7 @@ class BlokusFake(BlokusBase):
         if self.any_wall_collisions(piece):
             return True
         x, y = piece.anchor
-        for (r, c) in piece.shape.squares():
+        for (r, c) in piece.shape.squares:
             board_r = r + x
             board_c = c + y
             if self._grid[board_r][board_c] is not None:
