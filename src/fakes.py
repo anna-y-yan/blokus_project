@@ -329,8 +329,8 @@ class BlokusFake(BlokusBase):
     (0, -1), (0, 0), (0, 1)]),
         ShapeKind.F: Shape(ShapeKind.F, (1, 1), True, [(-1, 0), (-1, 1), 
     (0, -1), (0, 0), (1, 0)]),
-        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2),
-    (0, -1), (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (2, 0), True, [(-2, 0), 
+    (-1, 0), (0, 0), (1, 0), (2, 0)]),
         ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0), (-1, 0),
     (0, 0), (1, 0), (1, 1)]),
         ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, 1), (0, 0),
@@ -439,11 +439,12 @@ class BlokusFake(BlokusBase):
             raise ValueError("The anchor of the piece is None")
         if piece.shape.kind not in self.remaining_shapes(self._current_player):
             raise ValueError(f"The piece is played already by player {self._current_player}")
+
         x, y = piece.anchor
-        for (r, c) in piece.shape.squares():
+        for (r, c) in piece.shape.squares:
             board_r = r + x
             board_c = c + y
-            if board_r < 0 or board_c < 0 or board_r >= self.size or board_c >= self.size:
+            if not (0 <= board_r < self.size and 0 <= board_c < self.size):
                 return True
         return False
 
@@ -451,7 +452,7 @@ class BlokusFake(BlokusBase):
         if self.any_wall_collisions(piece):
             return True
         x, y = piece.anchor
-        for (r, c) in piece.shape.squares():
+        for (r, c) in piece.shape.squares:
             board_r = r + x
             board_c = c + y
             if self._grid[board_r][board_c] is not None:
@@ -474,15 +475,20 @@ class BlokusFake(BlokusBase):
     def retire(self) -> None:
         self._retired_players.add(self._current_player)
 
+        next_player = (self._current_player % self._num_players) + 1
+        while next_player in self._retired_players:
+            next_player = (next_player % self._num_players) + 1
+            if next_player == self._current_player:  
+                self._game_over = True
+                return
+
+        self._current_player = next_player
+
 
     def get_score(self, player: int) -> int:
-        score = 0
-        for shape in self.remaining_shapes(player):
-            str_square = definitions.get(shape)
-            num_square = len(str_square)  # Assuming str_square is a list of coordinates
-            score += num_square
-        return -score
+        remaining_shapes = self.remaining_shapes(player)
+        score = -sum(len(self.shapes[shape].squares) for shape in remaining_shapes)
+        return score
 
     def available_moves(self):
         raise NotImplementedError("Available moves functionality not implemented.")
-
