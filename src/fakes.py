@@ -460,7 +460,7 @@ class BlokusFake(BlokusBase):
         return False
 
     def legal_to_place(self, piece: Piece) -> bool:
-        if piece.shape not in self.remaining_shapes(self._current_player):
+        if piece.shape.kind not in self.remaining_shapes(self._current_player):
             raise ValueError("Shape has already been played or is not allowed.")
         return not self.any_wall_collisions(piece) and not self.any_collisions(piece)
 
