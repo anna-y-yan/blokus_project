@@ -25,15 +25,19 @@ def test_init_blokus(num_player: int,
     assert not blokus.game_over
 
 def test_init_blokus_mini_1() -> None:
+    """Test a 1-player Blokus Mini game configuration"""
     test_init_blokus(1, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
     
 def test_init_blokus_mini_2() -> None:
+    """Test a 2-player Blokus Mini game configuration"""
     test_init_blokus(2, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
 
 def test_init_blokus_mono() -> None:
+    """Test a Blokus Mono game configuration"""
     test_init_blokus(1, 11, {(5, 5)})
 
 def test_init_blokus_duo_2() -> None:
+    """Test a Blokus Duo game configuration"""
     test_init_blokus(2, 14, {(4, 4), (9, 9)})
 
 
