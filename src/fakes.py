@@ -306,8 +306,8 @@ class BlokusFake(BlokusBase):
         
         #added attribute to keep track of remaining_shapes of players
         self.all_remaining = {}
-        for i in self.num_players:
-            self.all_remaining[i] = list(definitions.keys())
+        for i in range(self.num_players):
+            self.all_remaining[i + 1] = list(definitions.keys())
 
         
     @property
@@ -470,11 +470,14 @@ class BlokusFake(BlokusBase):
 
     def maybe_place(self, piece: Piece) -> bool:
         #raise value error if piece not in remaining_pieces
+        #if piece.shape.kind not in self.remaining_shapes(self._current_player):
+            #raise ValueError
         if self.legal_to_place(piece):
             for r, c in piece.squares():
                 self._grid[r][c] = (self._current_player, piece.shape.kind)
             self._current_player = (self._current_player % self.num_players) + 1
             #remove piece from remaining_pieces of current player
+            #self.remaining_shapes(self._current_player).remove(piece.shape.kind)
             return True
         return False
     

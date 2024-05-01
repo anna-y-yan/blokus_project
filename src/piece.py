@@ -180,7 +180,6 @@ class Piece:
         """
         Set the anchor point.
         """
-        self._check_anchor()
         self.anchor = anchor
 
     def _check_anchor(self) -> None:
