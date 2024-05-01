@@ -35,9 +35,9 @@ def print_board(blokus: BlokusStub) -> None:
             else:
                 player, piece_shape = v
                 if player == 1:
-                    crow += Fore.RED + Style.BRIGHT + " ▀ "
+                    crow += Fore.RED + Style.BRIGHT + " █ "
                 if player == 2:
-                    crow += Fore.YELLOW + Style.BRIGHT + " ▀ "
+                    crow += Fore.YELLOW + Style.BRIGHT + " █ "
             crow += Fore.BLUE + Style.NORMAL + "|"
         print(crow)
         if r < nrows - 1:

@@ -81,7 +81,6 @@ class Shape:
         Create a Shape based on its string representation
         in shape_definitions.py. See that file for details.
         """
-        from shape_definitions import ShapeKind, definitions
         from textwrap import dedent
         str_shape = definition
         can_be_transformed = ("O" in str_shape) or ("@" in str_shape)
