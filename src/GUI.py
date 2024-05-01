@@ -2,7 +2,7 @@ import sys
 import pygame
 from fakes import BlokusStub  
 
-def run_gui(board_size):
+def run_gui(board_size: int) -> None:
     pygame.init()
 
     cell_size = 40

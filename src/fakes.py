@@ -286,7 +286,9 @@ class BlokusFake(BlokusBase):
     _num_players: int
     _curr_player: int
     _grid: Grid
+    _retired_players: set[int]
     _num_moves: int
+    _played_shapes: dict[int, set[ShapeKind]]
     # Imports and dependencies
 
 
@@ -410,16 +412,17 @@ class BlokusFake(BlokusBase):
 
 
     @property
-    def game_over(self):
+    def game_over(self) -> bool:
         """Returns whether or not the game is over. A game is over
         when every player is either retired or has played all
         their pieces."""
         
-        all_retired = all(player
-    in self._retired_players for player in range(1, self._num_players + 1))
-        no_pieces_left = all(
-    len(self._played_shapes[player]) == len(self.shapes) for player in range(
-        1, self._num_players + 1) if player not in self._retired_players)
+        all_retired = all(player in self._retired_players for player
+                          in range(1, self._num_players + 1))
+        no_pieces_left = all(len(self._played_shapes[player]) ==
+                             len(self.shapes)
+                             for player in range(1, self._num_players + 1)
+                             if player not in self._retired_players)
 
         game_over_condition = all_retired or no_pieces_left
         if not game_over_condition:
@@ -432,7 +435,7 @@ class BlokusFake(BlokusBase):
 
 
     @property
-    def winners(self):
+    def winners(self) -> list[int]:
         """Determine winners based on their 
         active participation and retirement status."""
 
@@ -495,6 +498,7 @@ class BlokusFake(BlokusBase):
         """
         if self.any_wall_collisions(piece):
             return True
+        assert(piece.anchor is not None)
         x, y = piece.anchor
         for (r, c) in piece.shape.squares:
             board_r = r + x
@@ -526,7 +530,7 @@ class BlokusFake(BlokusBase):
         """
         if piece.shape.kind in self._played_shapes[self._current_player]:
             raise ValueError("This shape has already been played by this player.")
-
+        assert(piece.anchor is not None)
         if self.legal_to_place(piece):
             anchor_x, anchor_y = piece.anchor
             for dx, dy in piece.shape.squares:
@@ -540,7 +544,7 @@ class BlokusFake(BlokusBase):
             return True
         return False
 
-    def advance_to_next_player(self):
+    def advance_to_next_player(self) -> None:
         """Move to the next eligible player."""
         starting_player = self._current_player
         self._current_player = (self._current_player % self._num_players) + 1
@@ -551,7 +555,7 @@ class BlokusFake(BlokusBase):
             self._current_player = (self._current_player % self._num_players) + 1
 
 
-    def retire(self):
+    def retire(self) -> None:
         """Mark the current player as retired and advance to next player."""
         self._retired_players.add(self._current_player)
         all_retired = len(self._retired_players) == self._num_players
@@ -579,5 +583,5 @@ class BlokusFake(BlokusBase):
         score = -sum(len(self.shapes[kind].squares) for kind in pieces_not_placed)
         return score
 
-    def available_moves(self):
+    def available_moves(self) -> set[Piece]:
         raise NotImplementedError("Available moves functionality not implemented.")

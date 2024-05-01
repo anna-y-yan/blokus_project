@@ -184,6 +184,7 @@ class Blokus(BlokusBase):
         Raises ValueError if the anchor of the piece
         is None.
         """
+        raise NotImplementedError
 
 
     def maybe_place(self, piece: Piece) -> bool:

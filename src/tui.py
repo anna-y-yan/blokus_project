@@ -9,6 +9,7 @@ from colorama import Fore, Style
 from fakes import BlokusStub
 from shape_definitions import ShapeKind
 
+Point = tuple[int, int]
 
 def print_board(blokus: BlokusStub) -> None:
     """
@@ -50,7 +51,7 @@ if __name__ == '__main__':
 
     if len(sys.argv) == 2:
         board_size = int(sys.argv[1])
-        start_pos = set()
+        start_pos: set[Point] = set()
         blokus = BlokusStub(2, board_size, start_pos)
         print_board(blokus)
     else:
