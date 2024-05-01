@@ -429,10 +429,12 @@ class BlokusFake(BlokusBase):
         scores = {player: self.get_score(player) for player in range(1, self.num_players + 1)}
         max_score = max(scores.values())
         return [player for player, score in scores.items() if score == max_score]
-
     
     def remaining_shapes(self, player: int) -> list[ShapeKind]:
-        return list(definitions.keys())
+        all_remaining = {}
+        for i in self.num_players:
+            all_remaining[i] = list(definitions.keys())
+        return all_remaining[player]
     
     def any_wall_collisions(self, piece: Piece) -> bool:
         if piece.anchor is None:
@@ -465,10 +467,12 @@ class BlokusFake(BlokusBase):
         return not self.any_wall_collisions(piece) and not self.any_collisions(piece)
 
     def maybe_place(self, piece: Piece) -> bool:
+        #raise value error if piece not in remaining_pieces
         if self.legal_to_place(piece):
             for r, c in piece.squares():
                 self._grid[r][c] = (self._current_player, piece.shape.kind)
             self._current_player = (self._current_player % self.num_players) + 1
+            #remove piece from remaining_pieces of current player
             return True
         return False
     
