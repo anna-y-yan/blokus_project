@@ -2,12 +2,12 @@ import pytest
 import random
 from typing import Optional
 
-import shape_definitions
 from shape_definitions import ShapeKind
-from piece import Shape, Piece, Point
+from piece import Shape, Piece
 from base import BlokusBase
 from blokus import Blokus
 
+Point = tuple[int, int]
 
 def test_inheritance() -> None:
     """Test that Blokus inherits from BlokusBase"""

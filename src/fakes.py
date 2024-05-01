@@ -303,6 +303,7 @@ class BlokusFake(BlokusBase):
         self._current_player = 1
         self._retired_players = set()
         self._game_over = False
+        self._played_shapes = {player: set() for player in range(1, num_players+1)}
 
         
     @property
@@ -368,7 +369,7 @@ class BlokusFake(BlokusBase):
         Returns a set of starting positions on the board.
         See BlokusBase for more details.
         """
-        return set()  # Assuming starting positions are not to be modified
+        return set()  
 
     @property
     def num_players(self) -> int:
@@ -402,35 +403,38 @@ class BlokusFake(BlokusBase):
         """
         return self._grid
 
-    @property
-    def game_over(self) -> bool:
-        """
-        Determines whether the game is over based on the state of players and remaining shapes.
-        Returns True if the game is over, otherwise False.
-        See BlokusBase for more details.
-        """
-        if len(self.retired_players) == self.num_players:
-            return True
-        for player in range(1, self.num_players + 1):
-            if len(self.remaining_shapes(player)) != 0:
-                return False
-        return True
 
     @property
-    def winners(self) -> list[int]:
-        """
-        Determines the winners of the game based on scores.
-        Returns a list of player numbers who have the highest scores.
-        If the game is not over, returns None.
-        See BlokusBase for more details.
-        """
-        if not self._game_over:
-            return None
-        scores = {player: self.get_score(player) for player in range(1, self.num_players + 1)}
-        max_score = max(scores.values())
-        return [player for player, score in scores.items() if score == max_score]
+    def game_over(self):
+        all_retired = all(player in self._retired_players for player in range(1, self._num_players + 1))
+        no_pieces_left = all(len(self._played_shapes[player]) == len(self.shapes) for player in range(1, self._num_players + 1) if player not in self._retired_players)
 
-    
+        game_over_condition = all_retired or no_pieces_left
+        if not game_over_condition:
+            print(f"Not all players have retired: {self._retired_players}")
+            for player in range(1, self._num_players + 1):
+                if player not in self._retired_players:
+                    print(f"Player {player} pieces left: {set(self.shapes.keys()) - self._played_shapes[player]}")
+        return game_over_condition
+
+
+
+    @property
+    def winners(self):
+        """Determine winners based on their active participation and retirement status."""
+
+        active_or_effective_players = {
+            player: self.get_score(player) 
+            for player in range(1, self._num_players + 1)
+            if player not in self._retired_players or self._played_shapes[player]
+        }
+        
+        if not active_or_effective_players:
+            return list(self._retired_players) 
+        
+        max_score = max(active_or_effective_players.values())
+        return [player for player, score in active_or_effective_players.items() if score == max_score]
+
     def remaining_shapes(self, player: int) -> list[ShapeKind]:
         return list(definitions.keys())
     
@@ -465,30 +469,57 @@ class BlokusFake(BlokusBase):
         return not self.any_wall_collisions(piece) and not self.any_collisions(piece)
 
     def maybe_place(self, piece: Piece) -> bool:
+        if piece.shape.kind in self._played_shapes[self._current_player]:
+            raise ValueError("This shape has already been played by this player.")
+
         if self.legal_to_place(piece):
-            for r, c in piece.squares():
-                self._grid[r][c] = (self._current_player, piece.shape.kind)
-            self._current_player = (self._current_player % self.num_players) + 1
+            anchor_x, anchor_y = piece.anchor
+            for dx, dy in piece.shape.squares:
+                grid_x = anchor_x + dx
+                grid_y = anchor_y + dy
+                self._grid[grid_x][grid_y] = (self._current_player, piece.shape.kind)
+
+            self._played_shapes[self._current_player].add(piece.shape.kind)
+
+            self.advance_to_next_player()
             return True
         return False
-    
-    def retire(self) -> None:
-        self._retired_players.add(self._current_player)
 
-        next_player = (self._current_player % self._num_players) + 1
-        while next_player in self._retired_players:
-            next_player = (next_player % self._num_players) + 1
-            if next_player == self._current_player:  
+    def advance_to_next_player(self):
+        """Move to the next eligible player."""
+        starting_player = self._current_player
+        self._current_player = (self._current_player % self._num_players) + 1
+        while self._current_player in self._retired_players:
+            if self._current_player == starting_player:
                 self._game_over = True
-                return
+                break
+            self._current_player = (self._current_player % self._num_players) + 1
 
-        self._current_player = next_player
+
+    
+    def retire(self):
+        """Mark the current player as retired and advance to next player."""
+        self._retired_players.add(self._current_player)
+        all_retired = len(self._retired_players) == self._num_players
+        if all_retired:
+            self._game_over = True
+        else:
+            self.advance_to_next_player()
 
 
     def get_score(self, player: int) -> int:
-        remaining_shapes = self.remaining_shapes(player)
-        score = -sum(len(self.shapes[shape].squares) for shape in remaining_shapes)
+        """
+        Calculate the score for a given player based on the pieces they have not placed.
+        This example uses the number of squares each unplaced piece covers as the scoring metric.
+        """
+        pieces_placed = self._played_shapes[player]
+        all_possible_pieces = set(self.shapes.keys())
+        pieces_not_placed = all_possible_pieces - pieces_placed
+
+        score = -sum(len(self.shapes[kind].squares) for kind in pieces_not_placed)
         return score
+
+
 
     def available_moves(self):
         raise NotImplementedError("Available moves functionality not implemented.")
