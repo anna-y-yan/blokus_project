@@ -303,6 +303,11 @@ class BlokusFake(BlokusBase):
         self._current_player = 1
         self._retired_players = set()
         self._game_over = False
+        
+        #added attribute to keep track of remaining_shapes of players
+        self.all_remaining = {}
+        for i in self.num_players:
+            self.all_remaining[i] = list(definitions.keys())
 
         
     @property
@@ -431,10 +436,7 @@ class BlokusFake(BlokusBase):
         return [player for player, score in scores.items() if score == max_score]
     
     def remaining_shapes(self, player: int) -> list[ShapeKind]:
-        all_remaining = {}
-        for i in self.num_players:
-            all_remaining[i] = list(definitions.keys())
-        return all_remaining[player]
+        return self.all_remaining[player]
     
     def any_wall_collisions(self, piece: Piece) -> bool:
         if piece.anchor is None:
