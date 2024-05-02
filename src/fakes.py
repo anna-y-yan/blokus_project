@@ -429,8 +429,7 @@ class BlokusFake(BlokusBase):
             print(f"Not all players have retired: {self._retired_players}")
             for player in range(1, self._num_players + 1):
                 if player not in self._retired_players:
-                    print(f"Player {player} pieces left: {set(
-                        self.shapes.keys()) - self._played_shapes[player]}")
+                    print(f"Player {player} pieces left: {set(self.shapes.keys()) - self._played_shapes[player]}")
         return game_over_condition
 
 
