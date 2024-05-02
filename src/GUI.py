@@ -2,14 +2,14 @@ import sys
 import pygame
 from fakes import BlokusStub  
 
+CELL_SIZE = 40
+BG_COLOR = (255, 255, 255)
+LINE_COLOR = (0, 0, 0)
+# Player 1: red, Player 2: blue
+COLORS = {1: (255, 0, 0), 2: (0, 0, 255)}
+
 def run_gui(board_size: int) -> None:
     pygame.init()
-
-    CELL_SIZE = 40
-    BG_COLOR = (255, 255, 255)
-    LINE_COLOR = (0, 0, 0)
-    # Player 1: red, Player 2: blue
-    COLORS = {1: (255, 0, 0), 2: (0, 0, 255)}
 
     width = height = board_size * CELL_SIZE  
     screen = pygame.display.set_mode((width, height))
