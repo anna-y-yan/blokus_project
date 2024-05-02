@@ -1,6 +1,4 @@
 import pytest
-import random
-from typing import Optional
 
 import shape_definitions
 from shape_definitions import ShapeKind
@@ -108,7 +106,7 @@ def test_some_flipped_shapes() -> None:
     (0, 0), (1, 0)]),
         ShapeKind.A: Shape(ShapeKind.A, (1, 1), True, [(-1, 0), 
     (0, -1), (0, 0), (0, 1)]),
-        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0, -1, 0), 
+        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0), (-1, 0), 
     (0, 0), (1, -1), (1, 0)]),
         ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, -1), (0, -1),
     (0, 0), (1, 0), (2, 0)]),
