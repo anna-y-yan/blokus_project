@@ -27,6 +27,15 @@ class Blokus(BlokusBase):
             each player
         """
         super().__init__(num_players, size, start_positions)
+
+        if num_players < 1 or num_players > 4:
+            raise ValueError("Invalid player number")
+        if size < 5:
+            raise ValueError("Invalid board size")
+        if any(x >= size or y>=size or x<0 or y<0 for x, y in start_positions):
+            raise ValueError("Start positions out of bounds")
+        if len(start_positions) < num_players:
+            raise ValueError("Less start positions than actual players")
     
     @property
     def shapes(self) -> dict[ShapeKind, Shape]:
