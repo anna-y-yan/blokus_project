@@ -29,7 +29,7 @@ class Blokus(BlokusBase):
         super().__init__(num_players, size, start_positions)
 
         if num_players < 1 or num_players > 4:
-            raise ValueError("Invalid player number")
+            raise ValueError("Invalid number of players")
         if size < 5:
             raise ValueError("Invalid board size")
         if any(x >= size or y>=size or x<0 or y<0 for x, y in start_positions):

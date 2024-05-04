@@ -272,7 +272,7 @@ def test_two_player_blokus_mini_game() -> None:
 
     test_two_player_blokus_mini_game()
 
-import random
+
 def test_exception_init() -> None:
     """
     Raise ValueError:
@@ -285,9 +285,11 @@ def test_exception_init() -> None:
         Blokus(0, 10, {(0, 0)})
     with pytest.raises(ValueError, match="Invalid number of players"):
         Blokus(5, 10, {(0, 0)})
+    with pytest.raises(ValueError, match="Invalid board size"):
+        Blokus(2, 4, {(0, 0), (3, 3)})
     with pytest.raises(ValueError, match="Start positions out of bounds"):
         Blokus(2, 9, {(0, 0), (9, 9)})
-    with pytest.raises(ValueError, match="Less start positions than players"):
+    with pytest.raises(ValueError, match="Less start positions than actual players"):
         Blokus(3, 10, {(0, 0), (9, 9)})
 
 
@@ -300,7 +302,7 @@ def test_exception_place_already_placed() -> None:
     assert not blokus.game_over
 
     piece.set_anchor((0, 0))
-    assert blokus.maybe_place(piece) == True
+    assert blokus.maybe_place(piece)
 
     with pytest.raises(ValueError):
         blokus.maybe_place(piece)
@@ -318,3 +320,120 @@ def test_exception_place_without_anchor() -> None:
     with pytest.raises(ValueError):
         blokus.maybe_place(piece)
 
+def test_start_positions_1() -> None:
+    """
+    Test that for an instance of any 1-player Blokus game
+    configuration with one start position, maybe_place will not place a piece
+    that does not cover the start position, and maybe_place will place a piece 
+    that does cover the start position, and that 
+    the player can place a second piece on the board.
+    """
+    blokus = Blokus(0, 5, {(0, 0)})
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    assert not blokus.game_over
+
+    piece1.set_anchor((1, 1))
+    assert not blokus.maybe_place(piece1), "the first piece played must cover the start position"
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((1, 1))
+    assert blokus.maybe_place(piece2) 
+
+
+def test_start_positions_2() -> None:
+    """
+    Test for an instance of two-player Blokus game configuration:
+    that Player 1 cannot place a piece which does not cover a start position,
+    that Player 2 cannot place a piece that does not cover a start position
+    nor one that covers only the already covered start position, 
+    that Player 2 can cover the remaining start position.
+    Test that Player 1 and 2 can each play another piece.
+    """
+    blokus = Blokus(2, 5, {(0, 0), (4, 4)})
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    assert not blokus.game_over
+    
+    assert blokus.curr_player == 1, "Player 1 starts"
+    piece1.set_anchor((0, 1))
+    assert not blokus.maybe_place(piece1), "Must cover start position before playing any piece"
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.ONE])
+    assert blokus.curr_player == 2, "Player 2 starts"
+    piece2.set_anchor((1, 0))
+    assert not blokus.maybe_place(piece2), "Must cover start position before playing any piece"
+    piece2.set_anchor((0, 0))
+    assert not blokus.maybe_place(piece2), "Must not cover the already covered start position"
+
+    piece2.set_anchor((4, 4))
+    assert blokus.maybe_place(piece2) 
+
+    assert blokus.curr_player == 1
+    piece3 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece3.set_anchor((1, 1))
+    assert blokus.maybe_place(piece3) 
+
+    assert blokus.curr_player == 2
+    piece4 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece4.set_anchor((3, 3))
+    assert blokus.maybe_place(piece4)
+
+
+def test_start_positions_3() -> None:
+    """Same tests as in test_start_positions_2, but with four start positions"""
+
+    blokus = Blokus(4, 10, {(0, 0), (9, 9), (0, 9), (9, 0)})
+    assert not blokus.game_over
+    assert blokus.num_players == 4
+    
+    start_position = list(blokus.start_positions)
+    for player in range(1, blokus.num_players + 1):
+        assert player == blokus.curr_player, f"current player is Player {player}"
+        piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+        piece1.set_anchor(start_position[player - 1])
+        assert blokus.maybe_place(piece1), f"Player {player} places at start position {start_position[player - 1]}"
+    
+        piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+        x, y = start_position[player - 1]
+        if (x+1, y+1) in piece1.intercardinal_neighbors():
+            piece2.set_anchor((x+1, y+1))
+        elif (x-1, y-1) in piece1.intercardinal_neighbors():
+            piece2.set_anchor((x-1, y-1))
+        
+        assert blokus.maybe_place(piece2), f"Player {player} places a second piece"
+        assert blokus.curr_player == player % 4 + 1, f"Player {player}, it's {player%4+1}"
+
+
+def test_place_flipped_shape_1() -> None:
+    """For an instance of one-player Blokus game configuration, test if
+    the piece.squares() is correct after flipping the piece. Test if
+    grid stores the correct values for every cell in the matrix."""
+
+    blokus = Blokus(1, 10, {(0, 0)})
+    assert not blokus.game_over
+    assert blokus.num_players == 1
+
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.C])
+    piece2.set_anchor((1, 1))
+    assert blokus.maybe_place(piece2)
+    
+    piece2.flip_horizontally()
+    assert piece2.squares() == [(1, 0), (1, 1), (2, 1)], "piece flipped correctly"
+
+    assert blokus.grid[0][0] == (1, ShapeKind.ONE)
+    assert blokus.grid[1][0] == (1, ShapeKind.C)
+    assert blokus.grid[1][1] == (1, ShapeKind.C)
+    assert blokus.grid[2][1] == (1, ShapeKind.C)
+    
+    
+
+
+
+    
