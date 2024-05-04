@@ -270,5 +270,21 @@ def test_two_player_blokus_mini_game() -> None:
 
     test_two_player_blokus_mini_game()
 
-
+import random
+def test_exception_init() -> None:
+    """
+    Raise ValueError:
+        if num_players is less than 1 or more than 4,
+        if the size is less than 5,
+        if not all start_positions are on the board, or
+        if there are fewer start_positions than num_players.
+    """
+    with pytest.raises(ValueError, match="Invalid number of players"):
+        Blokus(0, 10, {(0, 0)})
+    with pytest.raises(ValueError, match="Invalid number of players"):
+        Blokus(5, 10, {(0, 0)})
+    with pytest.raises(ValueError, match="Start positions out of bounds"):
+        Blokus(2, 9, {(0, 0), (9, 9)})
+    with pytest.raises(ValueError, match="Less start positions than players"):
+        Blokus(3, 10, {(0, 0), (9, 9)})
 
