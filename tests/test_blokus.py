@@ -305,4 +305,16 @@ def test_exception_place_already_placed() -> None:
     with pytest.raises(ValueError):
         blokus.maybe_place(piece)
 
-        
+
+def test_exception_place_without_anchor() -> None:
+    """Test that maybe_place raises a ValueError when trying to 
+    place a piece without an anchor."""
+
+    blokus = Blokus(2, 10, {(0, 0), (9, 9)})
+    piece = Piece(blokus.shapes[ShapeKind.TWO])
+    assert not blokus.game_over
+    assert piece.anchor is None
+
+    with pytest.raises(ValueError):
+        blokus.maybe_place(piece)
+
