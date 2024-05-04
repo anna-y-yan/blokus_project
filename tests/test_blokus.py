@@ -6,6 +6,8 @@ from piece import Shape, Piece
 from base import BlokusBase
 from blokus import Blokus
 
+#URL:https://docs.pytest.org/en/7.1.x/how-to/assert.html
+
 Point = tuple[int, int]
 
 def test_inheritance() -> None:
@@ -288,3 +290,19 @@ def test_exception_init() -> None:
     with pytest.raises(ValueError, match="Less start positions than players"):
         Blokus(3, 10, {(0, 0), (9, 9)})
 
+
+def test_exception_place_already_placed() -> None:
+    """Test that maybe_place raises a ValueError when trying
+    to place an already played piece."""
+
+    blokus = Blokus(2, 10, {(0, 0), (9, 9)})
+    piece = Piece(blokus.shapes[ShapeKind.ONE])
+    assert not blokus.game_over
+
+    piece.set_anchor((0, 0))
+    assert blokus.maybe_place(piece) == True
+
+    with pytest.raises(ValueError):
+        blokus.maybe_place(piece)
+
+        
