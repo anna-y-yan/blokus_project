@@ -507,4 +507,24 @@ def test_flipped_rotated_shape_2() -> None:
         piece2.rotate_right()
     assert piece2.squares() == [(1, 1), (1, 2)]
 
+
+def test_prevent_own_edges_1() -> None:
+    """For an instance of one-player Blokus game configuration, after placing
+    a piece, verify that the player cannot place another piece that 
+    shares an edge with their first played piece."""
+
+    blokus = Blokus(1, 5, {(0, 0)})
+    assert not blokus.game_over
+
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1), "Should be able to place the first piece"
+
+    cardinal_neighbors = piece1.cardinal_neighbors()
+    assert len(cardinal_neighbors) > 0
+
+    for (x, y) in cardinal_neighbors:
+        piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+        piece2.set_anchor((x, y))
+        assert not blokus.maybe_place(piece2), f"Cannot place a second piece at {(x, y)}, edge sharing"
     
