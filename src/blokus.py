@@ -29,6 +29,7 @@ class Blokus(BlokusBase):
         super().__init__(num_players, size, start_positions)
         self._grid = [[None] * size for _ in range(size)]
         self._retired_players = set()
+        self._shapes = {}
         self._start_positions = set()
         self._game_over = False
         self._played_shapes = {player: set() for player in range(1, num_players+1)}
@@ -57,10 +58,9 @@ class Blokus(BlokusBase):
 
         See shape_definitions.py for more details.
         """
-        shapes = {}
         for kind, str in definitions.items():
-            shapes[kind] = Shape.from_string(kind, str)
-        return shapes
+            self._shapes[kind] = Shape.from_string(kind, str)
+        return self._shapes
 
 
     @property
@@ -125,7 +125,18 @@ class Blokus(BlokusBase):
         when every player is either retired or has played all
         their pieces.
         """
-        raise NotImplementedError
+        #if all players have retired
+        all_retired = (len(self._retired_players) == self._num_players)
+        if all_retired:
+            self._game_over = True
+            return self._game_over
+
+        #if all players have no remaining shapes
+        for player in range(1, self.num_players):
+            if len(self.remaining_shapes(player)) != 0:
+                return self._game_over
+        self._game_over = True
+        return self._game_over
 
     @property
     def winners(self) -> Optional[list[int]]:
@@ -235,9 +246,9 @@ class Blokus(BlokusBase):
         """Move to the next eligible player."""
         starting_player = self.curr_player
         self.curr_player = (self.curr_player % self._num_players) + 1
-        while self.curr_player in self._retired_players:
+        while self.curr_player in self.retired_players:
             if self.curr_player == starting_player:
-                self._game_over = True
+                self.game_over = True
                 break
             self.curr_player = (self.curr_player % self._num_players) + 1
 
@@ -247,8 +258,8 @@ class Blokus(BlokusBase):
         may choose to retire. This player does not get any more
         turns; they are skipped over during subsequent gameplay.
         """
-        self._retired_players.add(self.curr_player)
-        all_retired = len(self._retired_players) == self._num_players
+        self.retired_players.add(self.curr_player)
+        all_retired = len(self.retired_players) == self._num_players
         if all_retired:
             self._game_over = True
         else:
