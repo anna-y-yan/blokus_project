@@ -4,7 +4,7 @@ Blokus Class
 from base import BlokusBase, Grid
 from piece import Point
 from typing import Optional
-from shape_definitions import ShapeKind
+from shape_definitions import ShapeKind, definitions
 from piece import Point, Shape, Piece
 
 class Blokus(BlokusBase):
@@ -27,6 +27,15 @@ class Blokus(BlokusBase):
             each player
         """
         super().__init__(num_players, size, start_positions)
+        self._grid = [[None] * size for _ in range(size)]
+        self._retired_players = set()
+        self._game_over = False
+        self._played_shapes = {player: set() for player in range(1, num_players+1)}
+        
+        #added attribute to keep track of remaining_shapes of players
+        self.all_remaining = {}
+        for i in range(self.num_players):
+            self.all_remaining[i + 1] = list(definitions.keys())
 
         if num_players < 1 or num_players > 4:
             raise ValueError("Invalid number of players")
