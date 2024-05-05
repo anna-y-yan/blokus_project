@@ -29,6 +29,8 @@ class Blokus(BlokusBase):
         super().__init__(num_players, size, start_positions)
         self._grid = [[None] * size for _ in range(size)]
         self._retired_players = set()
+        self._shapes = {}
+        self._start_positions = set()
         self._game_over = False
         self._played_shapes = {player: set() for player in range(1, num_players+1)}
         
