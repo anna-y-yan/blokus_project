@@ -59,14 +59,14 @@ class Blokus(BlokusBase):
         """
         Returns the board size (the number of squares per side).
         """
-        raise NotImplementedError
+        return self._size
 
     @property
     def start_positions(self) -> set[Point]:
         """
         Returns the start positions.
         """
-        raise NotImplementedError
+        return self._start_positions
 
     @property
     def num_players(self) -> int:
