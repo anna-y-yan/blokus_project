@@ -265,7 +265,7 @@ def test_two_player_blokus_mini_game() -> None:
     
     assert blokus.game_over
     
-    assert blokus.winners == [1, 2]
+    assert blokus.winners == 2
 
     assert blokus.get_score(1) == -81
     assert blokus.get_score(2) == -78
@@ -515,6 +515,7 @@ def test_prevent_own_edges_1() -> None:
 
     blokus = Blokus(1, 5, {(0, 0)})
     assert not blokus.game_over
+    assert blokus.num_players == 1
 
     piece1 = Piece(blokus.shapes[ShapeKind.ONE])
     piece1.set_anchor((0, 0))

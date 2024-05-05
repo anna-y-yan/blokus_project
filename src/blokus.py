@@ -144,7 +144,21 @@ class Blokus(BlokusBase):
         Returns the (one or more) players who have the highest
         score. Returns None if the game is not over.
         """
-        raise NotImplementedError
+        if not self.game_over:
+            return None
+        
+        active_or_effective_players = {
+            player: self.get_score(player) 
+            for player in range(1, self._num_players + 1)
+            if player not in self._retired_players or self._played_shapes[player]
+        }
+        
+        if not active_or_effective_players:
+            return list(self._retired_players) 
+        
+        max_score = max(active_or_effective_players.values())
+        return [player for player,
+            score in active_or_effective_players.items() if score == max_score]
 
     #
     # METHODS
@@ -161,12 +175,13 @@ class Blokus(BlokusBase):
 
     def any_wall_collisions(self, piece: Piece) -> bool:
         """
-        Returns a boolean indicating whether or not the
-        given piece (not yet played on the board) would
-        collide with a wall. For the purposes of this
-        predicate, a "wall collision" occurs when at
-        least one square of the piece would be located
-        beyond the bounds of the (size x size) board.
+        Check if the piece is outside of the board.
+
+        Inputs:
+            piece [Piece]: the piece to be played
+        
+        Returns [bool]: True if the piece collides with the wall,
+        False otherwise.
 
         Raises ValueError if the player has already
         played a piece with this shape.
@@ -174,24 +189,47 @@ class Blokus(BlokusBase):
         Raises ValueError if the anchor of the piece
         is None.
         """
-        raise NotImplementedError
+        if piece.anchor is None:
+            raise ValueError("The anchor of the piece is None")
+        if piece.shape.kind not in self.remaining_shapes(self._current_player):
+            raise ValueError(
+                f"The piece is played already by player {self._current_player}")
+
+        x, y = piece.anchor
+        for (r, c) in piece.shape.squares:
+            board_r = r + x
+            board_c = c + y
+            if not (0 <= board_r < self.size and 0 <= board_c < self.size):
+                return True
+        return False
 
 
     def any_collisions(self, piece: Piece) -> bool:
         """
-        Returns a boolean indicating whether or not the
-        given piece (not yet played on the board) would
-        collide with a wall or with any played pieces.
-        A "collision" between pieces occurs when they
-        overlap.
+        Check if the piece to be played is alread played or outside of the board
 
+        Inputs:
+            piece [Piece]: the piece to be played
+        
+        Returns [bool]: True if a collision as described above occurs,
+        False otherwise.
+        
         Raises ValueError if the player has already
         played a piece with this shape.
 
         Raises ValueError if the anchor of the piece
         is None.
         """
-        raise NotImplementedError
+        if self.any_wall_collisions(piece):
+            return True
+        assert(piece.anchor is not None)
+        x, y = piece.anchor
+        for (r, c) in piece.shape.squares:
+            board_r = r + x
+            board_c = c + y
+            if self._grid[board_r][board_c] is not None:
+                return True
+        return False
 
 
     def legal_to_place(self, piece: Piece) -> bool:
