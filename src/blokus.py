@@ -63,7 +63,11 @@ class Blokus(BlokusBase):
 
         See shape_definitions.py for more details.
         """
-        raise NotImplementedError
+        shapes = {}
+        for kind, str in definitions.items():
+            shapes[kind] = Shape.from_string(kind, str)
+        return shapes
+
 
     @property
     def size(self) -> int:
