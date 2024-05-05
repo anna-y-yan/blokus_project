@@ -227,8 +227,19 @@ class Blokus(BlokusBase):
         Raises ValueError if the anchor of the piece
         is None.
         """
+        #if current player has retired (is in retired_players),
+        #always advance to next player
         raise NotImplementedError
 
+    def advance_to_next_player(self) -> None:
+        """Move to the next eligible player."""
+        starting_player = self.curr_player
+        self.curr_player = (self.curr_player % self._num_players) + 1
+        while self.curr_player in self._retired_players:
+            if self.curr_player == starting_player:
+                self._game_over = True
+                break
+            self.curr_player = (self.curr_player % self._num_players) + 1
 
     def retire(self) -> None:
         """
@@ -236,7 +247,12 @@ class Blokus(BlokusBase):
         may choose to retire. This player does not get any more
         turns; they are skipped over during subsequent gameplay.
         """
-        raise NotImplementedError
+        self._retired_players.add(self.curr_player)
+        all_retired = len(self._retired_players) == self._num_players
+        if all_retired:
+            self._game_over = True
+        else:
+            self.advance_to_next_player()
 
 
     def get_score(self, player: int) -> int:
