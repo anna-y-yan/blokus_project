@@ -87,6 +87,8 @@ class Shape:
 
         if not can_be_transformed:
             origin = (0,0)
+            shape_as_lst = (0,0)
+            squares = [(0,0)]
         else:
             dedent_str_shape = dedent(str_shape)
             shape_as_lst = dedent_str_shape.split('\n')[1:]
