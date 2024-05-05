@@ -527,5 +527,75 @@ def test_prevent_own_edges_1() -> None:
     for (x, y) in cardinal_neighbors:
         piece2 = Piece(blokus.shapes[ShapeKind.TWO])
         piece2.set_anchor((x, y))
-        assert not blokus.maybe_place(piece2), f"Cannot place a second piece at {(x, y)}, edge sharing"
+        assert not blokus.maybe_place(piece2), f"Cannot 
+        place a second piece at {(x, y)}, edge sharing"
+
+
+def test_prevent_own_edges_2() -> None:
+    """For an instance of two-player Blokus game configuration, verfiy that 
+    both players cannot place another piece that shares an edge with their last
+    played piece. 6 pieces placed in total."""
+
+    blokus = Blokus(2, 10, {(0, 0), (9, 9)})
+    assert not blokus.game_over
+    assert blokus.num_players == 2
+
+    start_position = list(blokus.start_positions)
+
+    for round in range(3):
+        for player in range(1, 3):
+            assert blokus.curr_player == player
+
+            if round == 0:
+                piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+                piece1.set_anchor(start_position[player - 1])
+                assert blokus.maybe_place(piece1), f"first piece played 
+                by Player {player + 1}"
+
+            piece2 = Piece(blokus.shapes[ShapeKind.ONE])
+            cardinal_neighbors = piece1.cardinal_neighbors()
+            for (x, y) in cardinal_neighbors():
+                piece2.set_anchor(x, y) 
+                assert not blokus.maybe_place(piece2), f"Cannot 
+        place a second piece at {(x, y)}, edge sharing"
+
+            intercardinal_neighbors = piece1.intercardinal_neighbors()
+            for (x, y) in intercardinal_neighbors:
+                piece2.set_anchor(x, y)
+                assert blokus.maybe_place(piece2), f"piece placed by Player
+                {player + 1} at {(x, y)}"
+
+        assert blokus.curr_player == player % 2 + 1
+
+
+def test_require_own_corners_1() -> None:
+    """For an instance of a one-player configuration, after placing a piece, 
+    verify that the player cannot place another piece that shares 
+    zero corners with their first played piece."""
+
+    blokus = Blokus(1, 5, {(0, 0)})
+    assert not blokus.game_over
+    assert blokus.num_players == 1
+
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1), "first piece placed"
+
+    inter_neighbors = piece1.intercardinal_neighbors()
+    for i in range(1):
+        for j in range(1):
+            piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+            piece2.set_anchor((i, j))
+
+            if (i, j) not in inter_neighbors:
+                assert not blokus.maybe_place(piece2), f"can't place a piece
+            that shares zero corners with their first played piece, at {(i, j)}"
+            elif (i, j) in inter_neighbors:
+                assert blokus.maybe_place(piece2), f"second piece placed at
+                {(i, j)}"
+                
+            
+
+
+        
     
