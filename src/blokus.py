@@ -32,11 +32,6 @@ class Blokus(BlokusBase):
         self._start_positions = set()
         self._game_over = False
         self._played_shapes = {player: set() for player in range(1, num_players+1)}
-        
-        #added attribute to keep track of remaining_shapes of players
-        self.all_remaining = {}
-        for i in range(self.num_players):
-            self.all_remaining[i + 1] = list(definitions.keys())
 
         if num_players < 1 or num_players > 4:
             raise ValueError("Invalid number of players")
@@ -149,7 +144,8 @@ class Blokus(BlokusBase):
         Returns a list of shape kinds that a particular
         player has not yet played.
         """
-        raise NotImplementedError
+        played = self._played_shapes[player]
+        return [kind for kind in self.shapes.keys() if kind not in played]
 
 
     def any_wall_collisions(self, piece: Piece) -> bool:
