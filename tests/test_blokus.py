@@ -459,7 +459,7 @@ def test_rotated_shape_1() -> None:
     
 
 def test_flipped_and_rotated_shape_1() -> None:
-    """For an instance of one-player Blokus game configuration, a piece is 
+    """For an instance of one-player Blokus game configuration, test a piece is 
     flipped once and then rotated three times (270 degrees) to the right."""
 
     blokus = Blokus(1, 10, {(0, 0)})
@@ -480,5 +480,31 @@ def test_flipped_and_rotated_shape_1() -> None:
     for _ in range(3):
         piece2.rotate_right()
     assert piece2.squares() == [(1, 1), (2, 1)]
-    
+
+
+def test_flipped_rotated_shape_2() -> None:
+    """For an instance of one-player Blokus game configuration, a piece
+    is flipped twice and then rotated four times (360 degrees) to the right.
+    Test if piece.squares() is correct."""
+
+    blokus = Blokus(1, 10, {(0, 0)})
+    assert not blokus.game_over
+    assert blokus.num_players == 1
+
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((1, 1))
+    assert blokus.maybe_place(piece2)
+
+    for _ in range(2):
+        piece2.flip_horizontally()
+    assert piece2.squares() == [(1, 1), (1, 2)]
+
+    for _ in range(4):
+        piece2.rotate_right()
+    assert piece2.squares() == [(1, 1), (1, 2)]
+
     
