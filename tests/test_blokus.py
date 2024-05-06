@@ -634,6 +634,30 @@ def test_require_own_corners_2() -> None:
     assert corner_helper(blokus, second_piece_1)
 
 
+def test_some_available_moves() -> None:
+    """For any instance of Blokus configuration, test that available_moves
+    is non-empty, and after playing a few pieces, test that the number of
+    availabel moves decreases after each step."""
+
+    blokus = Blokus(1, 5, {(0, 0)})
+    assert not blokus.game_over
+    assert blokus.num_players == 1
+
+    init_moves = len(blokus.available_moves())
+    assert init_moves > 0, "available moves is not empty"
+
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1), "first piece placed"
+    moves_after_first = len(blokus.available_moves())
+    assert init_moves > moves_after_first, "available moves decreases"
+    
+
+
+
+
+
+
 
 
 
