@@ -585,7 +585,7 @@ def corner_helper(blokus: "Blokus", piece: Piece) -> bool:
         next_piece.set_anchor((x, y))
 
         if blokus.maybe_place(next_piece):
-            return True, f"second piece placed at
+            return True, f"next piece placed at
                 {(x, y)}"
         
     return False, f"next piece cannot be placed, zero corners available"
@@ -614,13 +614,31 @@ def test_require_own_corners_2() -> None:
 
     start_positions = list(blokus.start_positions)
 
-    for player in range(1, blokus.num_players + 1):
-        assert player == blokus.curr_player
+    for i in range(2):
         piece = Piece(blokus.shapes[ShapeKind.ONE])
-        piece.set_anchor(start_positions[player - 1])
-        assert blokus.maybe_place(piece), "first piece placed"
+        piece.set_anchor(start_positions[i])
+        assert blokus.maybe_place(piece), "first piece placed by Player {blokus.curr_player}"
+        blokus.advance_to_next_player()
 
-    for i in range(1, 3):
+    for i in range(2):
+        first_piece = blokus._played_shapes[i + 1]
+        assert corner_helper(blokus, first_piece)
+        blokus.advance_to_next_player()
+
+    assert blokus.curr_player == 1
+    second_piece_2 = blokus._played_shapes[2][1]
+    assert corner_helper(blokus, second_piece_2)
+
+    assert blokus.curr_player == 2
+    second_piece_1 = blokus._played_shapes[1][1]
+    assert corner_helper(blokus, second_piece_1)
+
+
+
+
+
+            
+
 
 
 
