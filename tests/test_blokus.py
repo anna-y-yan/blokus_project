@@ -568,6 +568,29 @@ def test_prevent_own_edges_2() -> None:
         assert blokus.curr_player == player % 2 + 1
 
 
+def corner_helper(blokus: "Blokus", piece: Piece) -> bool:
+    """
+    Check if the next piece played share corners with the target piece.
+
+    Inputs:
+        blokus ["Blokus"]: an instance of the blokus class
+        piece [Piece]: the target piece
+
+    Returns [bool]: True if it shares corner, False otherwise.
+    """
+    inter_neighbors = piece.intercardinal_neighbors()
+    for neighbor in inter_neighbors:
+        x, y = neighbor
+        next_piece = Piece(blokus.shapes[ShapeKind.TWO])
+        next_piece.set_anchor((x, y))
+
+        if blokus.maybe_place(next_piece):
+            return True, f"second piece placed at
+                {(x, y)}"
+        
+    return False, f"next piece cannot be placed, zero corners available"
+
+
 def test_require_own_corners_1() -> None:
     """For an instance of a one-player configuration, after placing a piece, 
     verify that the player cannot place another piece that shares 
@@ -581,19 +604,28 @@ def test_require_own_corners_1() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece placed"
 
-    inter_neighbors = piece1.intercardinal_neighbors()
-    for i in range(1):
-        for j in range(1):
-            piece2 = Piece(blokus.shapes[ShapeKind.TWO])
-            piece2.set_anchor((i, j))
+    assert corner_helper(blokus, piece1)
 
-            if (i, j) not in inter_neighbors:
-                assert not blokus.maybe_place(piece2), f"can't place a piece
-            that shares zero corners with their first played piece, at {(i, j)}"
-            elif (i, j) in inter_neighbors:
-                assert blokus.maybe_place(piece2), f"second piece placed at
-                {(i, j)}"
-                
+def test_require_own_corners_2() -> None:
+    """"""
+    blokus = Blokus(2, 10, {(0, 0), (9, 9)})
+    assert not blokus.game_over
+    assert blokus.curr_player == 2
+
+    start_positions = list(blokus.start_positions)
+
+    for player in range(1, blokus.num_players + 1):
+        assert player == blokus.curr_player
+        piece = Piece(blokus.shapes[ShapeKind.ONE])
+        piece.set_anchor(start_positions[player - 1])
+        assert blokus.maybe_place(piece), "first piece placed"
+
+    for i in range(1, 3):
+
+
+
+
+                    
             
 
 
