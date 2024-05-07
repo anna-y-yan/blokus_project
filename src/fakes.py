@@ -538,7 +538,7 @@ class BlokusFake(BlokusBase):
                 self._grid[grid_x][grid_y] = (self._current_player, piece.shape.kind)
 
             self._played_shapes[self._current_player].add(piece.shape.kind)
-
+            self.all_remaining[self._current_player].remove(piece.shape.kind)
             self.advance_to_next_player()
             return True
         return False
