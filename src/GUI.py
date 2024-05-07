@@ -3,6 +3,7 @@ import pygame
 import random
 from fakes import BlokusFake
 from piece import Piece
+from shape_definitions import ShapeKind
 
 CELL_SIZE = 40
 BG_COLOR = (255, 255, 255)
@@ -10,20 +11,18 @@ LINE_COLOR = (0, 0, 0)
 COLORS = {1: (255, 0, 0), 2: (0, 0, 255)}
 HIGHLIGHT_COLOR = (255, 255, 0)
 PLAYED_COLOR = (128, 128, 128)
-REMAINING_COLOR = (255, 255, 0)
+
 
 def run_gui(board_size: int, num_players=2, mode=None):
     pygame.init()
-    pygame.font.init()  # Initialize font module
-    font = pygame.font.Font(None, 36)  # Create a Font object from the default font, size 36
+    pygame.font.init()
+    font = pygame.font.Font(None, 36)
 
-    # Add additional width for displaying remaining pieces
-    width = (board_size + 5) * CELL_SIZE
+    width = (board_size + 4) * CELL_SIZE
     height = board_size * CELL_SIZE
     screen = pygame.display.set_mode((width, height))
     pygame.display.set_caption('Blokus Game')
 
-    # Determine start positions based on mode
     if mode == 'duo':
         start_positions = {(0, 0), (board_size - 1, board_size - 1)}
     elif mode == 'mono':
@@ -34,7 +33,8 @@ def run_gui(board_size: int, num_players=2, mode=None):
     game = BlokusFake(num_players=num_players, size=board_size, start_positions=start_positions)
     
     current_player = 1
-    pending_piece = get_random_piece(game, current_player)
+    pending_piece_0 = get_random_piece(game, current_player)[0]
+    pending_piece = get_random_piece(game, current_player)[1]
 
     running = True
     while running:
@@ -50,7 +50,7 @@ def run_gui(board_size: int, num_players=2, mode=None):
                     try:
                         if game.maybe_place(pending_piece):
                             current_player = (current_player % num_players) + 1
-                            pending_piece = get_random_piece(game, current_player)
+                            pending_piece = get_random_piece(game, current_player)[1]
                             if pending_piece is None:
                                 print("Game Over or Error: No pieces left for player", current_player)
                                 running = False
@@ -62,7 +62,7 @@ def run_gui(board_size: int, num_players=2, mode=None):
         screen.fill(BG_COLOR)
         draw_game_grid(screen, game.grid)
         draw_pending_piece(screen, pending_piece)
-        draw_remaining_pieces(screen, game, current_player, font, width - 200, 50)
+        draw_remaining_pieces(screen, game, font, pending_piece_0, width - 150, 0)
         pygame.display.flip()
 
     pygame.quit()
@@ -93,31 +93,35 @@ def draw_pending_piece(screen, pending_piece):
         pygame.draw.rect(screen, HIGHLIGHT_COLOR, rect)
 
 
-def draw_remaining_pieces(screen, game, current_player, font, start_x, start_y):
-    remaining_shapes = game.remaining_shapes(current_player)
-    played_shapes = game.__played_shapes[current_player]  # Make sure your `BlokusFake` game class has this method
-    pending_shape = game.get_pending_shape(current_player)  # Implement to track the current pending shape
+def draw_remaining_pieces(screen, game, font, pending_piece, start_x, start_y):
+    line_height = 25
+    column_width = 80  
 
-    # Positioning for drawing
-    x = start_x
-    y = start_y
-    line_height = 40
+    for player in range(1, game.num_players + 1):
+        remaining_shapes = game.remaining_shapes(player)
+        played_shapes = game.played_shapes(player)
 
-    for shape in remaining_shapes:
-        color = REMAINING_COLOR
-        if shape in played_shapes:
-            color = PLAYED_COLOR
-        if shape == pending_shape:
+        x = start_x + (player - 1) * column_width
+        y = start_y
+        
+
+        for shape in remaining_shapes:
+            color = COLORS[player] 
+            text_surface = font.render(shape.value, True, color)
+            screen.blit(text_surface, (x, y))
+            y += line_height
+        for shape in played_shapes:
+            color = PLAYED_COLOR 
+            text_surface = font.render(shape.value, True, color)
+            screen.blit(text_surface, (x, y))
+            y += line_height
+        if shape == pending_piece:
             color = HIGHLIGHT_COLOR
+            text_surface = font.render(pending_piece.value, True, color)
+            screen.blit(text_surface, (x, y))
+            y += line_height
 
-        text_surface = font.render(shape.name, True, color)
-        screen.blit(text_surface, (x, y))
-        y += line_height
-
-
-
-
-def get_random_piece(game, player):
+def get_random_piece(game, player) :
     available_shapes = game.remaining_shapes(player)
     if not available_shapes:
         print(f"No remaining shapes for player {player}")
@@ -127,7 +131,7 @@ def get_random_piece(game, player):
     mid_point = game.size // 2
     piece = Piece(shape)
     piece.set_anchor((mid_point, mid_point))
-    return piece
+    return shape_type, piece
 
 
 def move_pending_piece(key, piece, game, board_size):
@@ -145,7 +149,7 @@ def move_pending_piece(key, piece, game, board_size):
     new_x = piece.anchor[0] + dx
     new_y = piece.anchor[1] + dy
 
-    if 0 <= new_x < board_size and 0 <= new_y < board_size:
+    if not game.any_wall_collisions(piece):
         piece.set_anchor((new_x, new_y))
 
     return piece
