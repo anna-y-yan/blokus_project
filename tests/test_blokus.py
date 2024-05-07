@@ -658,20 +658,21 @@ def test_some_available_moves() -> None:
     moves_after_second = len(blokus.available_moves())
     assert moves_after_first > moves_after_second, "available moves decreases, second"
 
+def play_all_pieces_helper(blokus: "Blokus",
+     first_piece: Piece) -> bool:
+    """
+    Play all the available pieces for any Blokus configuration.
 
-def test_no_available_moves() -> None:
-    """For any instance of a Blokus configuration, play the pieces until 
-    there's no more available moves, test that available_moves is empty."""
+    Inputs:
+        blokus ["Blokus"]: a given Blokus game
+        first_piece [Piece]: the first piece to be played
 
-    blokus = Blokus(1, 5, {(0, 0)})
-    assert not blokus.game_over
+    Returns [bool]: True if all the pieces are played, False otherwise
+    """
+    if not blokus.maybe_place(first_piece):
+        return False
     
-    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
-    piece1.set_anchor((0, 0))
-    assert blokus.maybe_place(piece1), "first piece placed"
-
-    played_pieces: set[Piece] = {piece1}
-    
+    played_pieces: set[Piece] = {first_piece}
     while True:
         moves: set[Piece] = blokus.available_moves()
         if not moves:
@@ -686,6 +687,22 @@ def test_no_available_moves() -> None:
                     break
         if not placed:
             break
+
+    return len(played_pieces) == len(blokus.shapes)
+
+
+def test_no_available_moves() -> None:
+    """For any instance of a Blokus configuration, play the pieces until 
+    there's no more available moves, test that available_moves is empty."""
+
+    blokus = Blokus(1, 5, {(0, 0)})
+    assert not blokus.game_over
+    
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1), "first piece placed"
+
+    play_all_pieces_helper(blokus, piece1)
 
     assert len(blokus.available_moves()) == 0, "No available moves left"
     assert blokus.game_over, "game is over"
@@ -703,20 +720,35 @@ def test_15_points() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece played"
 
-    moves = blokus.available_moves()
-    for i, piece in enumerate(moves):
-        if i == 0:
-            if corner_helper(blokus, piece1):
-                assert blokus.maybe_place(piece)
-        if corner_helper(blokus, moves[i - 1]):
-            assert blokus.maybe_place(piece)
+    play_all_pieces_helper(blokus, piece1)
     
-    assert len(moves) == 0, "all 21 shapes are placed"
+    assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
     assert blokus.get_score(1) == 15, "15 points for placing all the pieces"
     assert blokus.game_over, "the game is over"
     assert blokus.winners == [1], "the winner is Player 1"
     assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
 
+
+def test_21_points() -> None:
+    """Simulate a game where the player plays all 21 shapes, and gets 21 points,
+    that is the last piece placed is a ONE. Verify the expected values 
+    for get_score(), game_over, winners, and remaining_shapes."""
+
+    blokus = Blokus(1, 14, {(0, 0)})
+    assert not blokus.game_over
+
+    piece1 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1), "first piece played"
+
+    play_all_pieces_helper(blokus, piece1)
+    
+    assert blokus._played_shapes[1][20] == Piece(blokus.shapes[ShapeKind.ONE])
+    assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
+    assert blokus.get_score(1) == 21, "21 points for placing all the pieces"
+    assert blokus.game_over, "the game is over"
+    assert blokus.winners == [1], "the winner is Player 1"
+    assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
         
 
 
