@@ -14,6 +14,14 @@ def test_inheritance() -> None:
     """Test that Blokus inherits from BlokusBase"""
     assert issubclass(Blokus, BlokusBase)
 
+@pytest.mark.parametrize("num_player, size, start_positions", [
+   (1, 5, {(0, 0)}),
+   (2, 5, {(0, 0), (4, 4)}),
+   (2, 14, {(4, 4), (9, 9)}),
+   (1, 11, {(5, 5)}),
+   (2, 14, {(4, 4), (9, 9)})
+])
+
 def test_init_blokus(num_player: int, 
             size: int, start_positions: set[tuple[int, int]]) -> None:
     """Test a random Blokus instance"""
@@ -27,11 +35,11 @@ def test_init_blokus(num_player: int,
 
 def test_init_blokus_mini_1() -> None:
     """Test a 1-player Blokus Mini game configuration"""
-    test_init_blokus(1, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+    test_init_blokus(1, 5, {(0, 0)})
     
 def test_init_blokus_mini_2() -> None:
     """Test a 2-player Blokus Mini game configuration"""
-    test_init_blokus(2, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+    test_init_blokus(2, 5, {(0, 0), (4, 4)})
 
 def test_init_blokus_mono() -> None:
     """Test a Blokus Mono game configuration"""
@@ -328,7 +336,7 @@ def test_start_positions_1() -> None:
     that does cover the start position, and that 
     the player can place a second piece on the board.
     """
-    blokus = Blokus(0, 5, {(0, 0)})
+    blokus = Blokus(1, 5, {(0, 0)})
     piece1 = Piece(blokus.shapes[ShapeKind.ONE])
     assert not blokus.game_over
 
@@ -527,8 +535,7 @@ def test_prevent_own_edges_1() -> None:
     for (x, y) in cardinal_neighbors:
         piece2 = Piece(blokus.shapes[ShapeKind.TWO])
         piece2.set_anchor((x, y))
-        assert not blokus.maybe_place(piece2), f"Cannot 
-        place a second piece at {(x, y)}, edge sharing"
+        assert not blokus.maybe_place(piece2), f"Cannot place a second piece at {(x, y)}, edge sharing"
 
 
 def test_prevent_own_edges_2() -> None:
@@ -549,21 +556,18 @@ def test_prevent_own_edges_2() -> None:
             if round == 0:
                 piece1 = Piece(blokus.shapes[ShapeKind.ONE])
                 piece1.set_anchor(start_position[player - 1])
-                assert blokus.maybe_place(piece1), f"first piece played 
-                by Player {player + 1}"
+                assert blokus.maybe_place(piece1), f"first piece played by Player {player + 1}"
 
             piece2 = Piece(blokus.shapes[ShapeKind.ONE])
             cardinal_neighbors = piece1.cardinal_neighbors()
             for (x, y) in cardinal_neighbors():
                 piece2.set_anchor(x, y) 
-                assert not blokus.maybe_place(piece2), f"Cannot 
-        place a second piece at {(x, y)}, edge sharing"
+                assert not blokus.maybe_place(piece2), f"Cannot place a second piece at {(x, y)}, edge sharing"
 
             intercardinal_neighbors = piece1.intercardinal_neighbors()
             for (x, y) in intercardinal_neighbors:
                 piece2.set_anchor(x, y)
-                assert blokus.maybe_place(piece2), f"piece placed by Player
-                {player + 1} at {(x, y)}"
+                assert blokus.maybe_place(piece2), f"piece placed by Player {player + 1} at {(x, y)}"
 
         assert blokus.curr_player == player % 2 + 1
 
@@ -585,8 +589,7 @@ def corner_helper(blokus: "Blokus", piece: Piece) -> bool:
         next_piece.set_anchor((x, y))
 
         if blokus.maybe_place(next_piece):
-            return True, f"next piece placed at
-                {(x, y)}"
+            return True, f"next piece placed at{(x, y)}"
         
     return False, f"next piece cannot be placed, zero corners available"
 
