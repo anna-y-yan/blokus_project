@@ -650,8 +650,48 @@ def test_some_available_moves() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece placed"
     moves_after_first = len(blokus.available_moves())
-    assert init_moves > moves_after_first, "available moves decreases"
+    assert init_moves > moves_after_first, "available moves decreases, first"
+
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((1, 1))
+    assert blokus.maybe_place(piece2), "second piece placed"
+    moves_after_second = len(blokus.available_moves())
+    assert moves_after_first > moves_after_second, "available moves decreases, second"
+
+
+def test_no_available_moves() -> None:
+    """For any instance of a Blokus configuration, play the pieces until 
+    there's no more available moves, test that available_moves is empty."""
+
+    blokus = Blokus(1, 5, {(0, 0)})
+    assert not blokus.game_over
     
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1), "first piece placed"
+
+    played_pieces: set[Piece] = {piece1}
+    
+    while True:
+        moves: set[Piece] = blokus.available_moves()
+        if not moves:
+            break
+        
+        placed = False
+        for i, move in enumerate(moves):
+            if move not in played_pieces:
+                if corner_helper(blokus, moves[i - 1]):
+                    played_pieces.add(move)
+                    placed = True
+                    break
+        if not placed:
+            break
+
+    assert len(blokus.available_moves()) == 0, "No available moves left"
+    assert blokus.game_over, "game is over"
+
+
+
 
 
 
