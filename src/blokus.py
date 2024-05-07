@@ -104,7 +104,7 @@ class Blokus(BlokusBase):
         players do not get any more turns; they are skipped
         over during subsequent gameplay.
         """
-        raise NotImplementedError
+        return self._retired_players
 
     @property
     def grid(self) -> Grid:
@@ -116,7 +116,7 @@ class Blokus(BlokusBase):
         of that piece. If no played piece occupies this square,
         then the Cell is None.
         """
-        raise NotImplementedError
+        return self._grid
 
     @property
     def game_over(self) -> bool:
@@ -341,7 +341,12 @@ class Blokus(BlokusBase):
         can be computed at any time during gameplay or at the
         completion of a game.
         """
-        raise NotImplementedError
+        pieces_placed = self._played_shapes[player]
+        all_possible_pieces = set(self.shapes.keys())
+        pieces_not_placed = all_possible_pieces - pieces_placed
+
+        score = -sum(len(self.shapes[kind].squares) for kind in pieces_not_placed)
+        return score
 
 
     def available_moves(self) -> set[Piece]:
@@ -355,6 +360,28 @@ class Blokus(BlokusBase):
         to a single Shape that are considered available moves
         (because they may differ in location and orientation).
         """
-        raise NotImplementedError
+        current_player = self.curr_player
+        valid_moves = set()
 
-        
+        remaining_shapes = self.remaining_shapes(current_player)
+
+        for shape_kind in remaining_shapes:
+            shape = self.shapes[shape_kind]
+
+            for flip in range(2): 
+                for rotation in range(4):  
+                    for row in range(self.size):
+                        for col in range(self.size):
+                            temp_piece = Piece(shape.copy(), Point(row, col))  
+
+                            if flip == 1:
+                                temp_piece.flip_horizontally()
+
+                            for _ in range(rotation):
+                                temp_piece.rotate_left()
+
+                            if self.legal_to_place(temp_piece):
+                                valid_moves.add(temp_piece)
+        return valid_moves
+
+            
