@@ -691,6 +691,35 @@ def test_no_available_moves() -> None:
     assert blokus.game_over, "game is over"
 
 
+def test_15_points() -> None:
+    """Simulate a game where the player plays all 21 shapes, and gets 15 points.
+    verify the expected values for get_score(), game_over, winners, and 
+    remaining_shapes."""
+
+    blokus = Blokus(1, 14, {(0, 0)})
+    assert not blokus.game_over
+
+    piece1 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1), "first piece played"
+
+    moves = blokus.available_moves()
+    for i, piece in enumerate(moves):
+        if i == 0:
+            if corner_helper(blokus, piece1):
+                assert blokus.maybe_place(piece)
+        if corner_helper(blokus, moves[i - 1]):
+            assert blokus.maybe_place(piece)
+    
+    assert len(moves) == 0, "all 21 shapes are placed"
+    assert blokus.get_score(1) == 15, "15 points for placing all the pieces"
+    assert blokus.game_over, "the game is over"
+    assert blokus.winners == [1], "the winner is Player 1"
+    assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
+
+        
+
+
 
 
 
