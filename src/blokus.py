@@ -83,7 +83,7 @@ class Blokus(BlokusBase):
         Returns the number of players. Players are numbered
         consecutively, starting from 1.
         """
-        raise NotImplementedError
+        return self._num_players
 
     @property
     def curr_player(self) -> int:
@@ -95,7 +95,7 @@ class Blokus(BlokusBase):
         before playing all of their pieces. If the game is over,
         this property will not return a meaningful value.
         """
-        raise NotImplementedError
+        return self._current_player
 
     @property
     def retired_players(self) -> set[int]:
@@ -231,6 +231,17 @@ class Blokus(BlokusBase):
                 return True
         return False
 
+    def cover_start_positions(self, piece: Piece) -> bool:
+        """
+        Determine whether the piece covers one of the start positions.
+        """
+        anchor_x, anchor_y = piece.anchor
+        for dx, dy in piece.shape.squares:
+            grid_x = anchor_x + dx
+            grid_y = anchor_y + dy
+            if (grid_x, grid_y) in self.start_positions:
+                return True
+        return False  
 
     def legal_to_place(self, piece: Piece) -> bool:
         """
@@ -252,7 +263,15 @@ class Blokus(BlokusBase):
         Raises ValueError if the anchor of the piece
         is None.
         """
-        raise NotImplementedError
+        if piece.shape.kind not in self.remaining_shapes(self._current_player):
+            raise ValueError("Shape has already been played or is not allowed.")
+        if piece.anchor is None:
+            raise ValueError("The anchor of the piece has not been set.")
+        result = True
+        if len(self.remaining_shapes(self.curr_player)) == 21:
+            result = self.cover_start_positions(piece)
+        result = (result and not self.any_wall_collisions(piece) and not self.any_collisions(piece))
+        return result
 
 
     def maybe_place(self, piece: Piece) -> bool:
@@ -276,9 +295,21 @@ class Blokus(BlokusBase):
         Raises ValueError if the anchor of the piece
         is None.
         """
-        #if current player has retired (is in retired_players),
-        #always advance to next player
-        raise NotImplementedError
+        if piece.shape.kind in self._played_shapes[self._current_player]:
+            raise ValueError("This shape has already been played by this player.")
+        assert(piece.anchor is not None)
+        if self.legal_to_place(piece):
+            anchor_x, anchor_y = piece.anchor
+            for dx, dy in piece.shape.squares:
+                grid_x = anchor_x + dx
+                grid_y = anchor_y + dy
+                self._grid[grid_x][grid_y] = (self._current_player, piece.shape.kind)
+
+            self._played_shapes[self._current_player].add(piece.shape.kind)
+
+            self.advance_to_next_player()
+            return True
+        return False
 
     def advance_to_next_player(self) -> None:
         """Move to the next eligible player."""
