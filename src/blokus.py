@@ -301,7 +301,7 @@ class Blokus(BlokusBase):
         """
         if piece.shape.kind in self._played_shapes[self._curr_player]:
             raise ValueError("This shape has already been played by this player.")
-        piece.anchor = anchor
+        piece.set_anchor(anchor)
         assert(piece.anchor is not None)
         if piece in self.available_moves():
             anchor_x, anchor_y = piece.anchor
@@ -377,7 +377,7 @@ class Blokus(BlokusBase):
                 for rotation in range(4):  
                     for row in range(self.size):
                         for col in range(self.size):
-                            temp_piece = Piece(shape.copy(), Point(row, col))  
+                            temp_piece = Piece(shape, Point(row, col))  
 
                             if flip == 1:
                                 temp_piece.flip_horizontally()
