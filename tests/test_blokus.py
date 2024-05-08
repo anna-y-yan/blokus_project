@@ -225,12 +225,12 @@ def test_two_player_blokus_mini_game() -> None:
     assert blokus.maybe_place(piece1)
 
     assert blokus.curr_player == 2
-    piece2 = Piece(blokus.shapes[ShapeKind.TWO]) 
+    piece2 = Piece(blokus.shapes[ShapeKind.ONE]) 
     piece2.set_anchor((4, 4))
     assert blokus.maybe_place(piece2)
 
     assert blokus.curr_player == 1
-    piece3 = Piece(blokus.shapes[ShapeKind.THREE])
+    piece3 = Piece(blokus.shapes[ShapeKind.TWO])
     piece3.set_anchor((1, 1))
     assert blokus.maybe_place(piece3)
 
@@ -238,17 +238,16 @@ def test_two_player_blokus_mini_game() -> None:
     assert not blokus.game_over
 
     assert blokus.curr_player == 2
-    piece4 = Piece(blokus.shapes[ShapeKind.FOUR])
+    piece4 = Piece(blokus.shapes[ShapeKind.TWO])
     piece4.set_anchor((2, 3))
     assert blokus.maybe_place(piece4)
     blokus.retire()
     
     assert blokus.game_over
     
-    assert blokus.winners == 2
+    assert blokus.winners == [1, 2]
 
-    assert blokus.get_score(1) == -81
-    assert blokus.get_score(2) == -78
+    assert blokus.get_score(1) == blokus.get_score(2) == -86
 
     test_two_player_blokus_mini_game()
 
@@ -341,7 +340,7 @@ def test_start_positions_2() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1)
 
-    piece2 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     assert blokus.curr_player == 2, "Player 2 starts"
     piece2.set_anchor((1, 0))
     assert not blokus.maybe_place(piece2), "Must cover start position before playing any piece"
@@ -352,12 +351,12 @@ def test_start_positions_2() -> None:
     assert blokus.maybe_place(piece2) 
 
     assert blokus.curr_player == 1
-    piece3 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece3 = Piece(blokus.shapes[ShapeKind.THREE])
     piece3.set_anchor((1, 1))
     assert blokus.maybe_place(piece3) 
 
     assert blokus.curr_player == 2
-    piece4 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece4 = Piece(blokus.shapes[ShapeKind.FOUR])
     piece4.set_anchor((3, 3))
     assert blokus.maybe_place(piece4)
 
@@ -516,14 +515,12 @@ def test_prevent_own_edges_2() -> None:
     assert blokus.num_players == 2
 
     start_positions = list(blokus.start_positions)
-    played_pieces: dict[int, Piece] = {}
 
     for player in range(2):
         assert player + 1 == blokus.curr_player
         piece = Piece(blokus.shapes[ShapeKind.ONE])
         piece.set_anchor(start_positions[player])
         assert blokus.maybe_place(piece)
-        played_pieces[player + 1] = piece
     
     #Player 1 Verifies
     assert blokus.curr_player == 1
@@ -663,7 +660,7 @@ def play_all_pieces_helper(blokus: "Blokus",
         placed = False
         for i, move in enumerate(moves):
             if move not in played_pieces:
-                if corner_helper(blokus, moves[i - 1]):
+                if blokus.legal_to_place(move):
                     played_pieces.add(move)
                     placed = True
                     break
