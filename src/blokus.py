@@ -246,6 +246,29 @@ class Blokus(BlokusBase):
             if (grid_x, grid_y) in self.start_positions:
                 return True
         return False  
+    
+    def is_there_edge(self, last_piece: Piece, curr_piece: Piece) -> bool:
+        """
+        True if the piece to be played shares no
+        edges with the player's previously played pieces.
+        """
+        cardinal_neighbors = last_piece.cardinal_neighbors()
+        for (x, y) in cardinal_neighbors:
+            if (x, y) in curr_piece.squares():
+                return False
+        return True
+
+    def share_corners(self, last_piece: Piece, curr_piece: Piece) -> bool:
+        """
+        True if the piece to be played shares one or more corners
+        with the player's previously played pieces 
+        """
+        intercard_neighbors = last_piece.intercardinal_neighbors()
+        for (x, y) in intercard_neighbors:
+            if (x, y) in curr_piece.squares():
+                return True
+        return False
+
 
     def legal_to_place(self, piece: Piece) -> bool:
         """
@@ -271,11 +294,23 @@ class Blokus(BlokusBase):
             raise ValueError("Shape has already been played or is not allowed.")
         if piece.anchor is None:
             raise ValueError("The anchor of the piece has not been set.")
-        result = True
+   
         if len(self.remaining_shapes(self.curr_player)) == 21:
-            result = self.cover_start_positions(piece)
-        result = (result and not self.any_wall_collisions(piece) and not self.any_collisions(piece))
-        return result
+            if not self.cover_start_positions(piece):
+                return False
+        
+        if self.any_wall_collisions(piece) or self.any_collisions(piece):
+            return False
+        
+        share_corner = False
+        no_edge_share = True
+        for played_shape in self._played_shapes[self._curr_player]:
+            if self.share_corners(played_shape, piece):
+                    share_corner = True
+            if not self.is_there_edge(played_shape, piece):
+                    no_edge_share = False
+
+        return share_corner and no_edge_share
 
 
     def maybe_place(self, piece: Piece) -> bool:

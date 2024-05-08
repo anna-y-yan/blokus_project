@@ -497,11 +497,8 @@ def share_edges_helper(blokus: "Blokus",
     cardinal_neighbors = last_piece.cardinal_neighbors()
 
     for (x, y) in cardinal_neighbors:
-        #piece = Piece(blokus.shapes[shape])
-        #piece.set_anchor((x, y))
         if (x, y) in curr_piece.squares():
             return False
-        #assert not blokus.maybe_place(piece)
     return True
 
 def test_prevent_own_edges_1() -> None:
