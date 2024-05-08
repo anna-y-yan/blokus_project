@@ -6,12 +6,12 @@ from typing import Optional
 
 from colorama import Fore, Style
 
-from fakes import BlokusStub
+from fakes import BlokusStub, BlokusFake
 from shape_definitions import ShapeKind
 
 Point = tuple[int, int]
 
-def print_board(blokus: BlokusStub) -> None:
+def print_board(blokus: BlokusFake) -> None:
     """
     Prints the board to the screen
 
@@ -55,8 +55,10 @@ if __name__ == '__main__':
 
     if len(sys.argv) == 2:
         board_size = int(sys.argv[1])
-        start_pos: set[Point] = set()
-        blokus = BlokusStub(2, board_size, start_pos)
+        start_pos: set[Point] = {(0, 0), (0, board_size - 1),
+                                 (board_size - 1, 0),
+                                 (board_size - 1, board_size - 1)}
+        blokus = BlokusFake(2, board_size, start_pos)
         print_board(blokus)
     else:
         print("Usage: python3 src/tui.py BOARD_SIZE")

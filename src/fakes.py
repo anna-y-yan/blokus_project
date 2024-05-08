@@ -376,7 +376,7 @@ class BlokusFake(BlokusBase):
         Returns a set of starting positions on the board.
         See BlokusBase for more details.
         """
-        return set()  
+        return self._start_positions
 
     @property
     def num_players(self) -> int:
