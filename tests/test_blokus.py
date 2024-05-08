@@ -546,7 +546,7 @@ def test_prevent_own_edges_2() -> None:
     #Player 1 Verifies
     assert blokus.curr_player == 1
     curr_piece_12 = Piece(blokus.shapes[ShapeKind.C])
-    curr_piece_12.set_anchor((8, 9)), 
+    curr_piece_12.set_anchor((9, 8)), 
     assert blokus.maybe_place(curr_piece_12),"edge sharing with other player's piece, placed"
 
     #Player 2 Verifies
@@ -580,28 +580,40 @@ def test_require_own_corners_2() -> None:
     """"""
     blokus = Blokus(2, 10, {(0, 0), (9, 9)})
     assert not blokus.game_over
-    assert blokus.curr_player == 2
+    assert blokus.num_players == 2
 
     start_positions = list(blokus.start_positions)
 
     for i in range(2):
+        assert i + 1 == blokus.curr_player
         piece = Piece(blokus.shapes[ShapeKind.ONE])
         piece.set_anchor(start_positions[i])
         assert blokus.maybe_place(piece), "first piece placed by Player {blokus.curr_player}"
         blokus.advance_to_next_player()
 
-    for i in range(2):
-        first_piece = blokus._played_shapes[i + 1]
-        assert corner_helper(blokus, first_piece)
-        blokus.advance_to_next_player()
-
     assert blokus.curr_player == 1
-    second_piece_2 = blokus._played_shapes[2][1]
-    assert corner_helper(blokus, second_piece_2)
+    piece1 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece1.set_anchor((0, 1))
+    assert not blokus.maybe_place(piece1), "no sharing corner, wrong"
+    piece.set_anchor((1, 1))
+    assert blokus.maybe_place(piece1), "sharing corner, second piece placed"
 
     assert blokus.curr_player == 2
-    second_piece_1 = blokus._played_shapes[1][1]
-    assert corner_helper(blokus, second_piece_1)
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((9, 8))
+    assert not blokus.maybe_place(piece2), "no sharing corner, wrong"
+    piece.set_anchor((8, 8))
+    assert blokus.maybe_place(piece1), "sharing corner, second piece placed"
+
+    assert blokus.curr_player == 1
+    piece12 = Piece(blokus.shapes[ShapeKind.C])
+    piece12.set_anchor((8, 6))
+    assert blokus.maybe_place(piece12), "no sharing corner with other player, placed"
+
+    assert blokus.curr_player == 2
+    piece21 = Piece(blokus.shapes[ShapeKind.C])
+    piece21.set_anchor((1, 3))
+    assert blokus.maybe_place(piece21),  "no sharing corner with other player, placed"
 
 
 def test_some_available_moves() -> None:
