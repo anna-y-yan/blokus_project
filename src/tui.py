@@ -41,7 +41,7 @@ def _main(screen: Any) -> None:
 
         c = screen.getch()  # Get a single character
         if c == ESC:
-            screen.addstr("\nThanks for visiting! Press any key to exit.\n")
+            screen.addstr("\nThanks for playing! Press any key to exit.\n")
             screen.getch()
             break  # Exit the while loop
 
@@ -105,10 +105,10 @@ class TUI:
                 v = grid[r][c]
                 #print start positions, current pending piece, empty squares
                 if v is None:
-                    if (r, c) in board_start_pos:
-                        self._print(" ● ", 0)
-                    elif (r, c) in pending_piece.squares():
+                    if (r, c) in pending_piece.squares():
                         self._print(" ▒ ", 0)
+                    elif (r, c) in board_start_pos:
+                        self._print(" ● ", 0)
                     else:
                         self._print("   ", 0)
                 
@@ -161,7 +161,8 @@ class TUI:
         Returns: None, prints current player
         """
         blokus = self.blokus
-        self._print(f"\nCurrent Player : {blokus.curr_player}", blokus.curr_player)
+        self._print("\nCurrent Player :", 0)
+        self._print(f" {blokus.curr_player}", blokus.curr_player)
 
     def get_pending_piece(self) -> tuple[ShapeKind, Piece, Shape]:
         """
