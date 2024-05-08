@@ -278,7 +278,7 @@ class Blokus(BlokusBase):
         return result
 
 
-    def maybe_place(self, piece: Piece) -> bool:
+    def maybe_place(self, piece: Piece, anchor: Point) -> bool:
         """
         If the piece is legal to place, this method
         places the piece on the board, updates the
@@ -301,8 +301,9 @@ class Blokus(BlokusBase):
         """
         if piece.shape.kind in self._played_shapes[self._curr_player]:
             raise ValueError("This shape has already been played by this player.")
+        piece.anchor = anchor
         assert(piece.anchor is not None)
-        if self.legal_to_place(piece):
+        if piece in self.available_moves():
             anchor_x, anchor_y = piece.anchor
             for dx, dy in piece.shape.squares:
                 grid_x = anchor_x + dx
