@@ -315,13 +315,13 @@ class Blokus(BlokusBase):
 
     def advance_to_next_player(self) -> None:
         """Move to the next eligible player."""
-        starting_player = self.curr_player
-        self.curr_player = (self.curr_player % self._num_players) + 1
-        while self.curr_player in self.retired_players:
-            if self.curr_player == starting_player:
+        starting_player = self._curr_player
+        self._curr_player = (self._curr_player % self._num_players) + 1
+        while self._curr_player in self.retired_players:
+            if self._curr_player == starting_player:
                 self.game_over = True
                 break
-            self.curr_player = (self.curr_player % self._num_players) + 1
+            self._curr_player = (self._curr_player % self._num_players) + 1
 
     def retire(self) -> None:
         """
