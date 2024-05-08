@@ -72,7 +72,7 @@ class TUI:
             if sys.argv[1] == "duo":
                 num_players = 2
                 board_size = 14
-                start_pos = {(4, 4), (9, 9)}
+                start_pos: set[Point] = {(4, 4), (9, 9)}
             elif sys.argv[1] == "mono":
                 num_players = 1
                 board_size = 11
@@ -80,7 +80,7 @@ class TUI:
             else:
                 num_players = 2
                 board_size = int(sys.argv[1])
-                start_pos: set[Point] = {(0, 0), (0, board_size - 1),
+                start_pos = {(0, 0), (0, board_size - 1),
                                         (board_size - 1, 0),
                                         (board_size - 1, board_size - 1)}
             blokus = BlokusFake(num_players, board_size, start_pos)
@@ -203,6 +203,7 @@ class TUI:
         Returns: [Piece] the moved pending piece
         """
         blokus = self.blokus
+        assert(pending_piece.anchor is not None)
         (x, y) = pending_piece.anchor
         if direction == curses.KEY_LEFT:
             pending_piece.set_anchor((x, y - 1))
@@ -220,7 +221,7 @@ class TUI:
         
         return pending_piece
 
-    def place_pending_piece(self, pending_piece) -> bool:
+    def place_pending_piece(self, pending_piece: Piece) -> bool:
         """
         Place the pending piece on the board
 
@@ -237,7 +238,16 @@ class TUI:
         blokus.maybe_place(pending_piece)
         return True
 
-    def _print(self, string: str, color: int): 
+    def _print(self, string: str, color: int) -> None:
+        """
+        Prints strings to screen in given color
+
+        Inputs:
+            string [str]: the string to print
+            color [int]: print color based on definitions from curses.init_pair
+        
+        Returns: None, adds string to screen using curses addstr()
+        """
         self.screen.addstr(string, curses.color_pair(color))
 
 if __name__ == '__main__':
