@@ -241,15 +241,18 @@ class Piece:
             raise ValueError("anchor is not set")
         
         result: set[Point] = set()
-        for (x, y) in self.squares():
+        piece_squares = self.squares()
+        for (x, y) in piece_squares:
             north = (x - 1, y)
             south = (x + 1, y)
             east = (x, y + 1)
             west = (x, y - 1)
-            
-            result.update([north, south, east, west])
 
-        return result
+            result.update([north, south, east, west])
+        
+        filtered_result = filter(lambda point: 
+                                 point not in piece_squares, result)
+        return set(filtered_result)
 
     def intercardinal_neighbors(self) -> set[Point]:
         """
@@ -263,12 +266,15 @@ class Piece:
             raise ValueError("anchor is not set")
         
         result: set[Point] = set()
-        for (x, y) in self.squares():
+        piece_squares = self.squares()
+        for (x, y) in piece_squares:
             northeast = (x - 1, y + 1)
             southeast = (x + 1, y + 1)
             southwest = (x + 1, y - 1)
             northwest = (x - 1, y - 1)
 
             result.update([northeast, southeast, southwest, northwest])
-
-        return result
+        
+        filtered_result = filter(lambda point: 
+                                 point not in piece_squares, result)
+        return set(filtered_result)
