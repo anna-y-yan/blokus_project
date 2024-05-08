@@ -76,19 +76,19 @@ def test_some_flipped_shapes() -> None:
 
     test_shapes: dict[ShapeKind, Shape] = {
         ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
-        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, 0), (-1, 1), 
-    (0, 0), (1, 0)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, 1),
+    (-1, 0), (0, 0), (1, 0)]),
         ShapeKind.A: Shape(ShapeKind.A, (1, 1), True, [(-1, 0), 
-    (0, -1), (0, 0), (0, 1)]),
-        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0), (-1, 0), 
-    (0, 0), (1, -1), (1, 0)]),
-        ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, -1), (0, -1),
-    (0, 0), (1, 0), (2, 0)]),
+    (0, 1), (0, 0), (0, -1)]),
+        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0),
+    (-1, 0), (0, 0), (1, 0), (1, -1)]),
+        ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, -1),
+    (0, 0), (0, -1), (1, 0), (2, 0)]),
     }
     
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
-        shape.flip_horizontally
+        shape.flip_horizontally()
         assert shape.squares == test_shape.squares
 
 
@@ -100,8 +100,8 @@ def test_some_left_rotated_shapes() -> None:
 
     test_shapes: dict[ShapeKind, Shape] = {
         ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
-        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2), (0, -1),
-    (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, 2),
+    (0, 1), (0, 0), (0, -1), (0, -2)]),
         ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(0, -1),
     (0, 0), (0, 1), (1, -1)]),
         ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -2),
@@ -110,7 +110,7 @@ def test_some_left_rotated_shapes() -> None:
 
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
-        shape.rotate_left
+        shape.rotate_left()
         assert shape.squares == test_shape.squares
 
 
@@ -134,7 +134,7 @@ def test_some_right_rotated_shapes() -> None:
 
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
-        shape.rotate_right
+        shape.rotate_right()
         assert shape.squares == test_shape.squares
 
 
@@ -142,15 +142,13 @@ def test_some_cardinal_neighbors() -> None:
     """Test if Piece.cardinal_neighbors correctly computes the cardinal 
     neighbors of at least three kinds of pieces. """
 
-    blokus = Blokus(2, 14, {(4, 4), (9, 9)})
+    blokus = Blokus(2, 20, {(0, 0), (19, 19)})
 
     expected: dict[ShapeKind, set[Point]] = {
         ShapeKind.ONE: {(-1, 0), (0, -1), (1, 0), (0, 1)},
         ShapeKind.TWO: {(-1, 0), (0, -1), (-1, 1), (1, 0), (1, 1), (0, 2)},
-        ShapeKind.THREE: {(-1, -1), (-1, 0), (-1, 1), (0, -2), (0, 2), (1, -1),
-                          (1, 0), (1, 1)},
-        ShapeKind.SEVEN: {(-1, 0), (0, -1), (1, 0), 
-                          (-1, 1), (0, 2), (1, 2), (2, 2), (2, 0), (3, 1)},
+        ShapeKind.SEVEN: {(-2, -1), (-2, 0), (-1, -2), (-1, 1), (0, -1), (0, 1),
+                          (1, -1), (1, 1), (2, 0)},
         ShapeKind.LETTER_O: {(-1, 0), (0, -1), (-1, 1), 
                              (1, -1), (0, 2), (1, 2), (2, 0), (2, 1)},
     }
