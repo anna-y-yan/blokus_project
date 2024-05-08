@@ -193,9 +193,9 @@ class Blokus(BlokusBase):
         """
         if piece.anchor is None:
             raise ValueError("The anchor of the piece is None")
-        if piece.shape.kind not in self.remaining_shapes(self._current_player):
+        if piece.shape.kind not in self.remaining_shapes(self._curr_player):
             raise ValueError(
-                f"The piece is played already by player {self._current_player}")
+                f"The piece is played already by player {self._curr_player}")
 
         x, y = piece.anchor
         for (r, c) in piece.shape.squares:
@@ -265,7 +265,7 @@ class Blokus(BlokusBase):
         Raises ValueError if the anchor of the piece
         is None.
         """
-        if piece.shape.kind not in self.remaining_shapes(self._current_player):
+        if piece.shape.kind not in self.remaining_shapes(self._curr_player):
             raise ValueError("Shape has already been played or is not allowed.")
         if piece.anchor is None:
             raise ValueError("The anchor of the piece has not been set.")
@@ -297,7 +297,7 @@ class Blokus(BlokusBase):
         Raises ValueError if the anchor of the piece
         is None.
         """
-        if piece.shape.kind in self._played_shapes[self._current_player]:
+        if piece.shape.kind in self._played_shapes[self._curr_player]:
             raise ValueError("This shape has already been played by this player.")
         assert(piece.anchor is not None)
         if self.legal_to_place(piece):
@@ -305,9 +305,9 @@ class Blokus(BlokusBase):
             for dx, dy in piece.shape.squares:
                 grid_x = anchor_x + dx
                 grid_y = anchor_y + dy
-                self._grid[grid_x][grid_y] = (self._current_player, piece.shape.kind)
+                self._grid[grid_x][grid_y] = (self._curr_player, piece.shape.kind)
 
-            self._played_shapes[self._current_player].add(piece.shape.kind)
+            self._played_shapes[self._curr_player].add(piece.shape.kind)
 
             self.advance_to_next_player()
             return True
@@ -365,7 +365,7 @@ class Blokus(BlokusBase):
         current_player = self.curr_player
         valid_moves = set()
 
-        remaining_shapes = self.remaining_shapes(current_player)
+        remaining_shapes = self.remaining_shapes(self.curr_player)
 
         for shape_kind in remaining_shapes:
             shape = self.shapes[shape_kind]
@@ -387,8 +387,6 @@ class Blokus(BlokusBase):
         return valid_moves
 
 
-    def update_curr_player(self, last_player: int) -> int:
-        """"""
 
 
             
