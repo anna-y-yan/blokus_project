@@ -33,6 +33,8 @@ class Blokus(BlokusBase):
         self._start_positions = start_positions
         self._game_over = False
         self._played_shapes = {player: set() for player in range(1, num_players+1)}
+        self._curr_player = 1
+        self._num_players = num_players
 
         if num_players < 1 or num_players > 4:
             raise ValueError("Invalid number of players")
@@ -95,7 +97,7 @@ class Blokus(BlokusBase):
         before playing all of their pieces. If the game is over,
         this property will not return a meaningful value.
         """
-        return self._current_player
+        return self._curr_player
 
     @property
     def retired_players(self) -> set[int]:
@@ -383,5 +385,10 @@ class Blokus(BlokusBase):
                             if self.legal_to_place(temp_piece):
                                 valid_moves.add(temp_piece)
         return valid_moves
+
+
+    def update_curr_player(self, last_player: int) -> int:
+        """"""
+
 
             
