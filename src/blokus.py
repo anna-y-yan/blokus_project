@@ -134,10 +134,12 @@ class Blokus(BlokusBase):
             return self._game_over
 
         #if all players have no remaining shapes
+        players_with_none = 0
         for player in range(1, self.num_players):
-            if len(self.remaining_shapes(player)) != 0:
-                return self._game_over
-        self._game_over = True
+            if len(self.remaining_shapes(player)) == 0:
+                players_with_none += 1
+        if players_with_none == self.num_players:
+            self.game_over = True
         return self._game_over
 
     @property
