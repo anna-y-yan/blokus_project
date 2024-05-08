@@ -247,7 +247,7 @@ class Piece:
             east = (x, y + 1)
             west = (x, y - 1)
             
-            result.update((north), (south), (east), (west))
+            result.update([north, south, east, west])
 
         return result
 
@@ -269,6 +269,6 @@ class Piece:
             southwest = (x + 1, y - 1)
             northwest = (x - 1, y - 1)
 
-            result.update((northeast), (southeast), (southwest), (northwest))
+            result.update([northeast, southeast, southwest, northwest])
 
         return result

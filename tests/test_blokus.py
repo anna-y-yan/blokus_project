@@ -161,7 +161,7 @@ def test_some_intercardinal_neighbors() -> None:
     blokus = Blokus(2, 14, {(4, 4), (9, 9)})
 
     expected: dict[ShapeKind, set[Point]] = {
-        ShapeKind.ONE: {(3, 3), (3, 5), (3, 5), (5, 5)},
+        ShapeKind.ONE: {(3, 3), (3, 5), (5, 3), (5, 5)},
         ShapeKind.TWO: {(3, 3), (3, 5), (5, 3), (5, 6)},
         ShapeKind.SEVEN: {(3, 3), (3, 5), (3, 7), (4, 2), (4, 3), (4, 5),
                           (5, 3), (5, 5), (6, 3), (6, 5)},
