@@ -488,19 +488,6 @@ def test_flipped_rotated_shape_2() -> None:
     assert piece2.squares() == [(1, 1), (1, 2)]
 
 
-def share_edges_helper(blokus: "Blokus", 
-        last_piece: Piece, curr_piece: Piece) -> bool:
-    """
-    # both already have anchors
-    Returns [bool]: True if there's no edges being shared
-    """
-    cardinal_neighbors = last_piece.cardinal_neighbors()
-
-    for (x, y) in cardinal_neighbors:
-        if (x, y) in curr_piece.squares():
-            return False
-    return True
-
 def test_prevent_own_edges_1() -> None:
     """For an instance of one-player Blokus game configuration, after placing
     a piece, verify that the player cannot place another piece that 
@@ -516,8 +503,7 @@ def test_prevent_own_edges_1() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((0, 1))
-    if not share_edges_helper(blokus, piece1, piece2):
-        assert not blokus.maybe_place(piece2)
+    assert not blokus.maybe_place(piece2)
 
 
 def test_prevent_own_edges_2() -> None:
@@ -569,28 +555,6 @@ def test_prevent_own_edges_2() -> None:
     curr_piece_21.set_anchor((0, 1))
     assert blokus.maybe_place(curr_piece_21), "edge sharing with other player's piece, placed"
 
-    
-def corner_helper(blokus: "Blokus", piece: Piece) -> bool:
-    """
-    Check if the next piece played share corners with the target piece.
-
-    Inputs:
-        blokus ["Blokus"]: an instance of the blokus class
-        piece [Piece]: the target piece
-
-    Returns [bool]: True if it shares corner, False otherwise.
-    """
-    inter_neighbors = piece.intercardinal_neighbors()
-    for neighbor in inter_neighbors:
-        x, y = neighbor
-        next_piece = Piece(blokus.shapes[ShapeKind.TWO])
-        next_piece.set_anchor((x, y))
-
-        if blokus.maybe_place(next_piece):
-            return True, f"next piece placed at{(x, y)}"
-        
-    return False, f"next piece cannot be placed, zero corners available"
-
 
 def test_require_own_corners_1() -> None:
     """For an instance of a one-player configuration, after placing a piece, 
@@ -605,7 +569,12 @@ def test_require_own_corners_1() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece placed"
 
-    assert corner_helper(blokus, piece1)
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((2, 3))
+    assert not blokus.maybe_place(piece2)
+    piece2.set_anchor((1, 1))
+    assert blokus.maybe_place(piece2)
+    
 
 def test_require_own_corners_2() -> None:
     """"""
