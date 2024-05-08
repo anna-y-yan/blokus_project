@@ -237,8 +237,19 @@ class Piece:
 
         Raises ValueError if anchor is not set.
         """
-        # TODO
-        raise NotImplementedError
+        if self.anchor is None:
+            raise ValueError("anchor is not set")
+        
+        result: set[Point] = set()
+        for (x, y) in self.squares():
+            north = (x - 1, y)
+            south = (x + 1, y)
+            east = (x, y + 1)
+            west = (x, y - 1)
+            
+            result.update(north, south, east, west)
+
+        return result
 
     def intercardinal_neighbors(self) -> set[Point]:
         """
@@ -248,5 +259,16 @@ class Piece:
 
         Raises ValueError if anchor is not set.
         """
-        # TODO
-        raise NotImplementedError
+        if self.anchor is None:
+            raise ValueError("anchor is not set")
+        
+        result: set[Point] = set()
+        for (x, y) in self.squares():
+            northeast = (x - 1, y + 1)
+            southeast = (x + 1, y + 1)
+            southwest = (x + 1, y - 1)
+            northwest = (x - 1, y - 1)
+
+            result.update(northeast, southeast, southwest, northwest)
+
+        return result

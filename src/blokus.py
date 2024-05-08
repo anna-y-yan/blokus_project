@@ -134,10 +134,12 @@ class Blokus(BlokusBase):
             return self._game_over
 
         #if all players have no remaining shapes
+        players_with_none = 0
         for player in range(1, self.num_players):
-            if len(self.remaining_shapes(player)) != 0:
-                return self._game_over
-        self._game_over = True
+            if len(self.remaining_shapes(player)) == 0:
+                players_with_none += 1
+        if players_with_none == self.num_players:
+            self.game_over = True
         return self._game_over
 
     @property
@@ -315,13 +317,13 @@ class Blokus(BlokusBase):
 
     def advance_to_next_player(self) -> None:
         """Move to the next eligible player."""
-        starting_player = self.curr_player
-        self.curr_player = (self.curr_player % self._num_players) + 1
-        while self.curr_player in self.retired_players:
-            if self.curr_player == starting_player:
+        starting_player = self._curr_player
+        self._curr_player = (self._curr_player % self._num_players) + 1
+        while self._curr_player in self.retired_players:
+            if self._curr_player == starting_player:
                 self.game_over = True
                 break
-            self.curr_player = (self.curr_player % self._num_players) + 1
+            self._curr_player = (self._curr_player % self._num_players) + 1
 
     def retire(self) -> None:
         """
@@ -362,7 +364,7 @@ class Blokus(BlokusBase):
         to a single Shape that are considered available moves
         (because they may differ in location and orientation).
         """
-        current_player = self.curr_player
+        current_player = self._curr_player
         valid_moves = set()
 
         remaining_shapes = self.remaining_shapes(self.curr_player)
@@ -387,6 +389,9 @@ class Blokus(BlokusBase):
         return valid_moves
 
 
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 46225abd8c186dea9603bea8f5679d9057b5f96e
             
