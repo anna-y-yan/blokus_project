@@ -389,9 +389,6 @@ class Blokus(BlokusBase):
         return valid_moves
 
 
-<<<<<<< HEAD
 
 
-=======
->>>>>>> 46225abd8c186dea9603bea8f5679d9057b5f96e
             
