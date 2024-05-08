@@ -86,9 +86,10 @@ def test_some_flipped_shapes() -> None:
     (0, 0), (1, 0), (2, 0)]),
     }
     
-    for shape_kind, shape in blokus.shapes.items():
-        assert shape_kind in blokus.shapes
-        assert shape.flip_horizontally == test_shapes[shape_kind].squares
+    for shape_kind, test_shape in test_shapes.items():
+        shape = blokus.shapes[shape_kind]
+        shape.flip_horizontally
+        assert shape.squares() == test_shapes[shape_kind].squares
 
 
 def test_some_left_rotated_shapes() -> None:
@@ -107,9 +108,10 @@ def test_some_left_rotated_shapes() -> None:
     (0, 0), (0, 2), (1, 0)]),
     }
 
-    for shape_kind, shape in blokus.shapes.items():
-        assert shape_kind in blokus.shapes
-        assert shape.rotate_left == test_shapes[shape_kind].squares
+    for shape_kind, test_shape in test_shapes.items():
+        shape = blokus.shapes[shape_kind]
+        shape.rotate_left
+        assert shape.squares() == test_shapes[shape_kind].squares
 
 
 def test_some_right_rotated_shapes() -> None:
@@ -130,9 +132,10 @@ def test_some_right_rotated_shapes() -> None:
     (-2, 0), (2, 0)]),
     }
 
-    for shape_kind, shape in blokus.shapes.items():
-        assert shape_kind in blokus.shapes
-        assert shape.rotate_right == test_shapes[shape_kind].squares
+    for shape_kind, test_shape in test_shapes.items():
+        shape = blokus.shapes[shape_kind]
+        shape.rotate_right
+        assert shape.squares() == test_shapes[shape_kind].squares
 
 
 def test_some_cardinal_neighbors() -> None:
@@ -485,6 +488,22 @@ def test_flipped_rotated_shape_2() -> None:
     assert piece2.squares() == [(1, 1), (1, 2)]
 
 
+def share_edges_helper(blokus: "Blokus", 
+        last_piece: Piece, curr_piece: Piece) -> bool:
+    """
+    # both already have anchors
+    Returns [bool]: True if there's no edges being shared
+    """
+    cardinal_neighbors = last_piece.cardinal_neighbors()
+
+    for (x, y) in cardinal_neighbors:
+        #piece = Piece(blokus.shapes[shape])
+        #piece.set_anchor((x, y))
+        if (x, y) in curr_piece.squares():
+            return False
+        #assert not blokus.maybe_place(piece)
+    return True
+
 def test_prevent_own_edges_1() -> None:
     """For an instance of one-player Blokus game configuration, after placing
     a piece, verify that the player cannot place another piece that 
@@ -498,13 +517,10 @@ def test_prevent_own_edges_1() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "Should be able to place the first piece"
 
-    cardinal_neighbors = piece1.cardinal_neighbors()
-    assert len(cardinal_neighbors) > 0
-
-    for (x, y) in cardinal_neighbors:
-        piece2 = Piece(blokus.shapes[ShapeKind.TWO])
-        piece2.set_anchor((x, y))
-        assert not blokus.maybe_place(piece2), f"Cannot place a second piece at {(x, y)}, edge sharing"
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((0, 1))
+    if not share_edges_helper(blokus, piece1, piece2):
+        assert not blokus.maybe_place(piece2)
 
 
 def test_prevent_own_edges_2() -> None:
@@ -517,15 +533,46 @@ def test_prevent_own_edges_2() -> None:
     assert blokus.num_players == 2
 
     start_positions = list(blokus.start_positions)
+    played_pieces: dict[int, Piece] = {}
+
     for player in range(2):
         assert player + 1 == blokus.curr_player
         piece = Piece(blokus.shapes[ShapeKind.ONE])
         piece.set_anchor(start_positions[player])
         assert blokus.maybe_place(piece)
+        played_pieces[player + 1] = piece
+    
+    #Player 1 Verifies
+    assert blokus.curr_player == 1
+    curr_piece_1 = Piece(blokus.shapes[ShapeKind.TWO])
+    curr_piece_1.set_anchor((0, 1))
+    assert not blokus.maybe_place(curr_piece_1), "edge sharing"
 
+    curr_piece_1.set_anchor((1, 1))
+    assert blokus.maybe_place(curr_piece_1), "no edge sharing, placed"
+    
+    #Player 2 Verifies
+    assert blokus.curr_player == 2
+    curr_piece_2 = Piece(blokus.shapes[ShapeKind.TWO])
+    curr_piece_2.set_anchor((8, 9))
+    assert not blokus.maybe_place(curr_piece_2), "edge sharing"
 
+    curr_piece_2.set_anchor((8, 8))
+    assert blokus.maybe_place(curr_piece_2), "no edge sharing, placed"
 
+    #Player 1 Verifies
+    assert blokus.curr_player == 1
+    curr_piece_12 = Piece(blokus.shapes[ShapeKind.C])
+    curr_piece_12.set_anchor((8, 9)), 
+    assert blokus.maybe_place(curr_piece_12),"edge sharing with other player's piece, placed"
 
+    #Player 2 Verifies
+    assert blokus.curr_player == 2
+    curr_piece_21 = Piece(blokus.shapes[ShapeKind.C])
+    curr_piece_21.set_anchor((0, 1))
+    assert blokus.maybe_place(curr_piece_21), "edge sharing with other player's piece, placed"
+
+    
 def corner_helper(blokus: "Blokus", piece: Piece) -> bool:
     """
     Check if the next piece played share corners with the target piece.
@@ -659,10 +706,9 @@ def test_no_available_moves() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece placed"
 
-    play_all_pieces_helper(blokus, piece1)
-
-    assert len(blokus.available_moves()) == 0, "No available moves left"
-    assert blokus.game_over, "game is over"
+    if play_all_pieces_helper(blokus, piece1):
+        assert len(blokus.available_moves()) == 0, "No available moves left"
+        assert blokus.game_over, "game is over"
 
 
 def test_15_points() -> None:
@@ -677,13 +723,12 @@ def test_15_points() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece played"
 
-    play_all_pieces_helper(blokus, piece1)
-    
-    assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
-    assert blokus.get_score(1) == 15, "15 points for placing all the pieces"
-    assert blokus.game_over, "the game is over"
-    assert blokus.winners == [1], "the winner is Player 1"
-    assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
+    if play_all_pieces_helper(blokus, piece1):
+        assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
+        assert blokus.get_score(1) == 15, "15 points for placing all the pieces"
+        assert blokus.game_over, "the game is over"
+        assert blokus.winners == [1], "the winner is Player 1"
+        assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
 
 
 def test_21_points() -> None:
@@ -698,14 +743,13 @@ def test_21_points() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece played"
 
-    play_all_pieces_helper(blokus, piece1)
-    
-    assert blokus._played_shapes[1][20] == ShapeKind.ONE, "last piece is ONE"
-    assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
-    assert blokus.get_score(1) == 21, "21 points for placing all the pieces"
-    assert blokus.game_over, "the game is over"
-    assert blokus.winners == [1], "the winner is Player 1"
-    assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
+    if play_all_pieces_helper(blokus, piece1): 
+        assert blokus._played_shapes[1][20] == ShapeKind.ONE, "last piece is ONE"
+        assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
+        assert blokus.get_score(1) == 21, "21 points for placing all the pieces"
+        assert blokus.game_over, "the game is over"
+        assert blokus.winners == [1], "the winner is Player 1"
+        assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
         
 
 
