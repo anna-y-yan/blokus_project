@@ -89,7 +89,7 @@ def test_some_flipped_shapes() -> None:
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
         shape.flip_horizontally
-        assert shape.squares() == test_shapes[shape_kind].squares
+        assert shape.squares == test_shape.squares
 
 
 def test_some_left_rotated_shapes() -> None:
@@ -111,7 +111,7 @@ def test_some_left_rotated_shapes() -> None:
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
         shape.rotate_left
-        assert shape.squares() == test_shapes[shape_kind].squares
+        assert shape.squares == test_shape.squares
 
 
 def test_some_right_rotated_shapes() -> None:
@@ -135,7 +135,7 @@ def test_some_right_rotated_shapes() -> None:
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
         shape.rotate_right
-        assert shape.squares() == test_shapes[shape_kind].squares
+        assert shape.squares == test_shape.squares
 
 
 def test_some_cardinal_neighbors() -> None:

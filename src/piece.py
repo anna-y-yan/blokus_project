@@ -114,8 +114,11 @@ class Shape:
         (across the vertical axis through its origin),
         by modifying the squares in place.
         """
-        # TODO
-        raise NotImplementedError
+        if not self.can_be_transformed:
+            return self.squares
+        
+        self.squares = [(x, -y) for x, y in self.squares]
+        return self.squares
 
     def rotate_left(self) -> None:
         """
