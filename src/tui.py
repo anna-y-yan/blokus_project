@@ -53,13 +53,21 @@ def _main(screen: Any) -> None:
         elif c in ENTER_KEYS:
             if tui.place_pending_piece(pending_piece):
                 #get pending piece of next player once one is placed down
-                pending_shapekind, pending_piece, pending_shape = tui.get_pending_piece()
+                pending_shapekind, pending_piece, player = tui.get_pending_piece()
                 screen.clear() 
             else:
+                #if the piece wasn't successfully placed, no change to board
                 screen.clear()
 
 class TUI:
-    def __init__(self, screen):
+    def __init__(self, screen: Any):
+        """
+        Constructor for TUI class
+
+        Inputs: screen[Any]
+
+        Creates TUI object with screen attribute
+        """
         if len(sys.argv) == 2:
             if sys.argv[1] == "duo":
                 num_players = 2
@@ -82,12 +90,12 @@ class TUI:
         
         self.screen = screen
 
-    def print_board(self, pending_piece) -> None:
+    def print_board(self, pending_piece: Piece) -> None:
         """
         Prints the board to the screen
 
         Inputs:
-            blokus: The blokus game to print
+            pending_piece [Piece]: the current pending piece
 
         Returns: None, prints board
         """
@@ -129,12 +137,12 @@ class TUI:
             else:
                 self._print("└" + ("───┴" * (ncols-1)) + "───┘\n", 0)
 
-    def print_player_pieces(self, pending_shapekind, pending_player) -> None:
+    def print_player_pieces(self, pending_shapekind: ShapeKind,
+                            pending_player: int) -> None:
         """
         Prints each player's piece summary to the screen
 
         Inputs:
-            blokus: The blokus game
             pending_shapekind: the shapekind that is currently pending
             player: the player for which the piece is pending
 
@@ -143,6 +151,7 @@ class TUI:
         blokus = self.blokus
         for player in range(1, blokus.num_players + 1):
             for kind in ShapeKind:
+                #pending piece for current player is in white
                 if player == pending_player:
                     if kind == pending_shapekind:
                         self._print(kind.value + " ", 0)
@@ -156,8 +165,7 @@ class TUI:
         """
         Prints the current player
 
-        Inputs:
-            blokus: The blokus game
+        Inputs: None
 
         Returns: None, prints current player
         """
@@ -165,15 +173,15 @@ class TUI:
         self._print("\nCurrent Player :", 0)
         self._print(f" {blokus.curr_player}", blokus.curr_player)
 
-    def get_pending_piece(self) -> tuple[ShapeKind, Piece, Shape]:
+    def get_pending_piece(self) -> tuple[ShapeKind, Piece, int]:
         """
         Selects and returns the pending piece for the current player
 
-        Inputs:
-            blokus: The blokus game
-            player: A player in the blokus game
+        Inputs: None
 
-        Returns: [ShapeKind] The pending piece
+        Returns:
+            tuple[ShapeKind, Piece, int]: the pending piece's ShapeKind,
+                                    the pending piece, and the current player
         """
         blokus = self.blokus
         player = blokus.curr_player
@@ -184,7 +192,16 @@ class TUI:
         piece.set_anchor((mid_point, mid_point))
         return (shape_kind, piece, player)
 
-    def move_piece(self, pending_piece: Piece, direction) -> Piece:
+    def move_piece(self, pending_piece: Piece, direction: Any) -> Piece:
+        """
+        Moves the pending piece around the board based on keyboard input 
+
+        Inputs: 
+            pending_piece [Piece]: the pending piece
+            direction [Any]: a keyboard input from ARROW_KEYS
+        
+        Returns: [Piece] the moved pending piece
+        """
         blokus = self.blokus
         (x, y) = pending_piece.anchor
         if direction == curses.KEY_LEFT:
@@ -205,7 +222,12 @@ class TUI:
 
     def place_pending_piece(self, pending_piece) -> bool:
         """
-        Returns true if piece was placed, false otherwise
+        Place the pending piece on the board
+
+        Inputs:
+            pending_piece[Piece]: the pending_piece
+        
+        Returns: True if piece was placed, False otherwise
         """
         blokus = self.blokus
 
@@ -220,4 +242,3 @@ class TUI:
 
 if __name__ == '__main__':
     main()
-    
