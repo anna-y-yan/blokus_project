@@ -25,17 +25,17 @@ def main() -> None:
 def _main(screen: Any) -> None:
 
     # Color 0 is defined as WHITE on BLACK
-    # And we can define additional colors:
-    curses.init_pair(1, curses.COLOR_WHITE, curses.COLOR_BLACK)
-    curses.init_pair(2, curses.COLOR_RED, curses.COLOR_BLACK)
-    curses.init_pair(3, curses.COLOR_YELLOW, curses.COLOR_BLACK)
+    # player 1 will be color 1, player 2 color 2 ... etc. 
+    curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
+    curses.init_pair(2, curses.COLOR_YELLOW, curses.COLOR_BLACK)
+    curses.init_pair(3, curses.COLOR_BLUE, curses.COLOR_BLACK)
     curses.init_pair(4, curses.COLOR_BLACK, curses.COLOR_BLACK)
 
     tui = TUI(screen)
+    pending_shapekind, pending_piece, pending_shape = tui.get_pending_piece()
 
     while True:
-        pending_shapekind, pending_piece, pending_shape = tui.get_pending_piece()
-        tui.print_board(pending_shape)
+        tui.print_board(pending_piece)
         tui.print_player_pieces()
         tui.print_current_player()
 
@@ -46,16 +46,10 @@ def _main(screen: Any) -> None:
             break  # Exit the while loop
 
         elif c in ARROW_KEYS:
-            tui.move_piece(pending_shape, c)
-            tui.print_board(pending_shape)
-            tui.print_player_pieces
-            tui.print_current_player()
+            pending_piece = tui.move_piece(pending_piece, c)
 
         elif c in ENTER_KEYS:
-            #tui.place_pending_piece()
-            #tui.print_board()  #print new state of the board
-            #tui.print_player_pieces
-            #tui.print_current_player()
+            tui.place_pending_piece(pending_piece)
             pass
 
 class TUI:
@@ -82,7 +76,7 @@ class TUI:
         
         self.screen = screen
 
-    def print_board(self, pending_shape) -> None:
+    def print_board(self, pending_piece) -> None:
         """
         Prints the board to the screen
 
@@ -98,34 +92,34 @@ class TUI:
         ncols = len(grid[0])
 
         #Makes the top row 
-        self._print("┌" + ("───┬" * (ncols-1)) + "───┐\n", 1)
+        self._print("┌" + ("───┬" * (ncols-1)) + "───┐\n", 0)
 
         for r in range(nrows):
-            self._print("|", 1)
+            self._print("|", 0)
             for c in range(ncols):
                 v = grid[r][c]
                 #print start positions, current pending piece, empty squares
                 if v is None:
                     if (r, c) in board_start_pos:
-                        self._print(" * ", 1)
-                    elif (r, c) in pending_shape.squares:
-                        self._print(" # ", 1)
+                        self._print(" * ", 0)
+                    elif (r, c) in pending_piece.squares():
+                        self._print(" # ", 0)
                     else:
-                        self._print("   ", 1)
+                        self._print("   ", 0)
                 
                 #print played pieces
                 else:
                     player, piece_shape = v
                     if player == 1:
-                        self._print(" # ", player + 1) #player 1 has color 2, player 2 has color 3 ... etc.
+                        self._print(" # ", player)
                     if player == 2:
-                        self._print(" # ", player + 1)
-                self._print("|", 1)
-            self._print("\n", 1)
+                        self._print(" # ", player)
+                self._print("|", 0)
+            self._print("\n", 0)
             if r < nrows - 1:
-                self._print("├" + ("───┼" * (ncols-1)) + "───┤\n", 1)
+                self._print("├" + ("───┼" * (ncols-1)) + "───┤\n", 0)
             else:
-                self._print("└" + ("───┴" * (ncols-1)) + "───┘\n", 1)
+                self._print("└" + ("───┴" * (ncols-1)) + "───┘\n", 0)
 
     def print_player_pieces(self) -> None:
         """
@@ -140,10 +134,10 @@ class TUI:
         for player in range(1, blokus.num_players + 1):
             for kind in ShapeKind:
                 if kind in blokus.remaining_shapes(player):
-                    self._print(kind.value + " ", player + 1)
+                    self._print(kind.value + " ", player)
                 else:
                     self._print(kind.value + " ", 4)
-            self._print("\n", 1)
+            self._print("\n", 0)
 
     def print_current_player(self) -> None:
         """
@@ -155,7 +149,7 @@ class TUI:
         Returns: None, prints current player
         """
         blokus = self.blokus
-        self._print(f"Current Player : {blokus.curr_player}", 1)
+        self._print(f"Current Player : {blokus.curr_player}", 0)
 
     def get_pending_piece(self) -> tuple[ShapeKind, Piece, Shape]:
         """
@@ -176,20 +170,20 @@ class TUI:
         piece.set_anchor((mid_point, mid_point))
         return (shape_kind, piece, shape)
 
-    def move_piece(self, pending_shape, direction) -> None:
-        squares = pending_shape.squares
+    def move_piece(self, pending_piece: Piece, direction) -> Piece:
+        (x, y) = pending_piece.anchor
         if direction == curses.KEY_LEFT:
-            pending_shape.squares = [(x - 1, y) for (x, y) in squares]
+            pending_piece.set_anchor((x - 1, y))
         if direction == curses.KEY_RIGHT:
-            pending_shape.squares = [(x + 1, y) for (x, y) in squares]
+            pending_piece.set_anchor((x + 1, y))
         if direction == curses.KEY_UP:
-            pending_shape.squares = [(x, y + 1) for (x, y) in squares]
+            pending_piece.set_anchor((x, y + 1))
         if direction == curses.KEY_DOWN:
-            pending_shape.squares = [(x, y - 1) for (x, y) in squares]
+            pending_piece.set_anchor((x, y - 1))
+        return pending_piece
 
-    def place_pending_piece(self) -> None:
+    def place_pending_piece(self, pending_piece) -> None:
         blokus = self.blokus
-        pending_piece: ShapeKind = self.get_pending_piece(blokus)
         blokus.maybe_place(pending_piece)
 
     def _print(self, string: str, color: int): 
@@ -197,10 +191,5 @@ class TUI:
 
 
 if __name__ == '__main__':
-    blokus: BlokusStub
     main()
-        
-        #print_board(blokus)
-        #print_player_pieces(blokus)
-        #print_current_player(blokus)
     
