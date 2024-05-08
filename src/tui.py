@@ -98,8 +98,8 @@ def get_pending_piece(blokus) -> ShapeKind:
     return pending_piece
 
 def place_pending_piece(blokus) -> None:
-    pending_piece = get_pending_piece(blokus)
-    
+    pending_piece: ShapeKind = get_pending_piece(blokus)
+    blokus.maybe_place(pending_piece)
 
 
 if __name__ == '__main__':
