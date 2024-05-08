@@ -125,16 +125,19 @@ class Shape:
         Rotate the shape left by 90 degrees,
         by modifying the squares in place.
         """
-        # TODO
-        raise NotImplementedError
+        if not self.can_be_transformed:
+            return  
+
+        self.squares = [(-y, x) for x, y in self.squares]
 
     def rotate_right(self) -> None:
         """
         Rotate the shape right by 90 degrees,
         by modifying the squares in place.
         """
-        # TODO
-        raise NotImplementedError
+        if not self.can_be_transformed:
+            return  
+        self.squares = [(y, -x) for x, y in self.squares]
 
 
 class Piece:
