@@ -23,12 +23,13 @@ def main() -> None:
     curses.wrapper(_main)
 
 def _main(screen: Any) -> None:
+    curses.curs_set(0) #make cursor invisible
 
     # Color 0 is defined as WHITE on BLACK
-    # player 1 will be color 1, player 2 color 2 ... etc. 
+    # player 1 will be color 1, player 2 color 2 ... etc.
     curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
-    curses.init_pair(2, curses.COLOR_YELLOW, curses.COLOR_BLACK)
-    curses.init_pair(3, curses.COLOR_BLUE, curses.COLOR_BLACK)
+    curses.init_pair(2, curses.COLOR_BLUE, curses.COLOR_BLACK)
+    curses.init_pair(3, curses.COLOR_YELLOW, curses.COLOR_BLACK)
     curses.init_pair(4, curses.COLOR_BLACK, curses.COLOR_BLACK)
 
     tui = TUI(screen)
