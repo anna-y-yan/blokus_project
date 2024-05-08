@@ -115,10 +115,10 @@ class Shape:
         by modifying the squares in place.
         """
         if not self.can_be_transformed:
-            return self.squares
+            return
         
         self.squares = [(x, -y) for x, y in self.squares]
-        return self.squares
+
 
     def rotate_left(self) -> None:
         """
