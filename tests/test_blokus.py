@@ -231,7 +231,7 @@ def test_two_player_blokus_mini_game() -> None:
 
     assert blokus.curr_player == 2
     piece4 = Piece(blokus.shapes[ShapeKind.TWO])
-    piece4.set_anchor((3, 3))
+    piece4.set_anchor((3, 2))
     assert blokus.maybe_place(piece4)
 
     blokus.retire()
