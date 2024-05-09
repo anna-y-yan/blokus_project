@@ -585,8 +585,8 @@ def test_require_own_corners_2() -> None:
 
     start_positions = list(blokus.start_positions)
 
-    for i in range(2):
-        assert i + 1 == blokus.curr_player
+    for i in range(1, 3):
+        assert i == blokus.curr_player
         piece = Piece(blokus.shapes[ShapeKind.ONE])
         piece.set_anchor(start_positions[i])
         assert blokus.maybe_place(piece), "first piece placed by Player {blokus.curr_player}"
