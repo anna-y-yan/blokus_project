@@ -34,6 +34,7 @@ class Blokus(BlokusBase):
         self._start_positions = start_positions
         self._game_over = False
         self._played_shapes = {player: set() for player in range(1, num_players+1)}
+        self._played_pieces = {player: set() for player in range(1, num_players+1)}
         self._curr_player = 1
         self._num_players = num_players
 
@@ -307,10 +308,10 @@ class Blokus(BlokusBase):
         
         share_corner = False
         no_edge_share = True
-        for played_shape in self._played_shapes[self._curr_player]:
-            if self.share_corners(played_shape, piece):
+        for played_piece in self._played_pieces[self._curr_player]:
+            if self.share_corners(played_piece, piece):
                     share_corner = True
-            if not self.is_there_edge(played_shape, piece):
+            if not self.is_there_edge(played_piece, piece):
                     no_edge_share = False
 
         return share_corner and no_edge_share
@@ -348,6 +349,7 @@ class Blokus(BlokusBase):
                 self._grid[grid_x][grid_y] = (self._curr_player, piece.shape.kind)
 
             self._played_shapes[self._curr_player].add(piece.shape.kind)
+            self._played_pieces[self._curr_player].add(piece)
 
             self.advance_to_next_player()
             return True
