@@ -86,23 +86,18 @@ class Shape:
         can_be_transformed = ("O" in str_shape) or ("@" in str_shape)
 
         if not can_be_transformed:
-            if kind == ShapeKind.ONE:
-                origin = (0, 0)
-                squares = [(0, 0)]
-            if kind == ShapeKind.LETTER_O:
-                origin = (0, 0)
-                squares = [(0, 0), (1, 0), (0, 1), (1, 1)]
-            return Shape(kind, origin, can_be_transformed, squares)
+            dedent_str_shape = dedent(str_shape)
+            shape_as_lst = dedent_str_shape.split('\n')[1:]
+            origin = (0, 0)
         else:
             dedent_str_shape = dedent(str_shape)
             shape_as_lst = dedent_str_shape.split('\n')[1:]
-            squares = []
             for i, row in enumerate(shape_as_lst):
                 if "O" in row:
                     origin = (i, row.index("O"))
                 if "@" in row:
                     origin = (i, row.index("@"))
-
+        squares = []
         for i, row in enumerate(shape_as_lst): 
             for j, char in enumerate(row):
                 if char in {"X", "O"}:
