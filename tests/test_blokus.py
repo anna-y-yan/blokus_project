@@ -704,24 +704,24 @@ def play_all_pieces_helper(blokus: "Blokus") -> bool:
 
     Returns [bool]: True if all the pieces are played, False otherwise
     """
-    played_pieces: set[Piece] = set()
+    played_shapes: set[Shape] = set()
     moves = blokus.available_moves()
     
     while moves:
         curr_move = moves.pop()
 
-        if curr_move in played_pieces:
+        if curr_move.shape.kind in played_shapes:
             continue
 
-        for move in moves:
-            if blokus.maybe_place(move):
-                played_pieces.add(move)
-            else:
-                continue
+        if blokus.maybe_place(curr_move):
+            played_shapes.add(curr_move.shape.kind)
+        else:
+            continue
     
     if len(blokus.available_moves()) == 0:
         return True
     return False
+
 
 def test_no_available_moves() -> None:
     """For any instance of a Blokus configuration, play the pieces until 
