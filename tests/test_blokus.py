@@ -334,14 +334,16 @@ def test_start_positions_2() -> None:
     piece1 = Piece(blokus.shapes[ShapeKind.ONE])
     assert not blokus.game_over
     
+    #Player 1 places first piece
     assert blokus.curr_player == 1, "Player 1 starts"
     piece1.set_anchor((0, 1))
     assert not blokus.maybe_place(piece1), "Must cover start position before playing any piece"
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1)
 
-    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    #Player 2 places first piece
     assert blokus.curr_player == 2, "Player 2 starts"
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 0))
     assert not blokus.maybe_place(piece2), "Must cover start position before playing any piece"
     piece2.set_anchor((0, 0))
@@ -350,11 +352,13 @@ def test_start_positions_2() -> None:
     piece2.set_anchor((4, 4))
     assert blokus.maybe_place(piece2) 
 
+    #Player 1 places second piece
     assert blokus.curr_player == 1
     piece3 = Piece(blokus.shapes[ShapeKind.THREE])
     piece3.set_anchor((1, 1))
     assert blokus.maybe_place(piece3) 
 
+    #Player 2 places second piece
     assert blokus.curr_player == 2
     piece4 = Piece(blokus.shapes[ShapeKind.FOUR])
     piece4.set_anchor((3, 3))
