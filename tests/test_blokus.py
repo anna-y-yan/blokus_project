@@ -509,7 +509,6 @@ def test_flipped_rotated_shape_2() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece2)
 
     for _ in range(2):
         piece2.flip_horizontally()
@@ -518,6 +517,12 @@ def test_flipped_rotated_shape_2() -> None:
     for _ in range(4):
         piece2.rotate_right()
     assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)])
+
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.grid[0][0] == (1, ShapeKind.ONE)
+    assert blokus.grid[1][1] == (1, ShapeKind.TWO)
+    assert blokus.grid[1][2] == (1, ShapeKind.TWO)
 
 
 def test_prevent_own_edges_1() -> None:
