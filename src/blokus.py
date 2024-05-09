@@ -341,14 +341,16 @@ class Blokus(BlokusBase):
         if piece.shape.kind in self._played_shapes[self._curr_player]:
             raise ValueError("This shape has already been played by this player.")
         if piece.anchor is None:
-            raise ValueError("Anchor point should not be None")
-        
+            raise ValueError("Piece has no anchor")
+        assert(piece.anchor is not None)
         if self.legal_to_place(piece):
             anchor_x, anchor_y = piece.anchor
             for dx, dy in piece.shape.squares:
                 grid_x = anchor_x + dx
                 grid_y = anchor_y + dy
                 self._grid[grid_x][grid_y] = (self._curr_player, piece.shape.kind)
+                if (grid_x, grid_y) in self.start_positions:
+                    self.start_positions.discard((grid_x, grid_y))
 
             self._played_shapes[self._curr_player].add(piece.shape.kind)
             self._played_pieces[self._curr_player].add(piece)
