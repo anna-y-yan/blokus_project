@@ -151,12 +151,14 @@ class TUI:
         blokus = self.blokus
         for player in range(1, blokus.num_players + 1):
             for kind in ShapeKind:
-                #pending piece for current player is in white
-                if player == pending_player:
-                    if kind == pending_shapekind:
-                        self._print(kind.value + " ", 0)
+                #if remaining piece, will print in player's color
                 if kind in blokus.remaining_shapes(player):
-                    self._print(kind.value + " ", player)
+                    #pending piece for current player is in white
+                    if kind == pending_shapekind and player == pending_player:
+                            self._print(kind.value + " ", 0)
+                    else:
+                        self._print(kind.value + " ", player)
+                #if already played, will print in black
                 else:
                     self._print(kind.value + " ", 4)
             self._print("\n", 0)
