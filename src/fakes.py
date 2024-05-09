@@ -594,4 +594,17 @@ class BlokusFake(BlokusBase):
         return score
 
     def available_moves(self) -> set[Piece]:
-        raise NotImplementedError("Available moves functionality not implemented.")
+        current_player = self._current_player
+        valid_moves = set()
+
+        remaining_shapes = self.remaining_shapes(current_player)
+
+        for shape_kind in remaining_shapes:
+            shape = self.shapes[shape_kind]
+            for row in range(self.size):
+                for col in range(self.size):
+                    temp_piece = Piece(shape)
+                    temp_piece.set_anchor((row, col))
+                    if self.legal_to_place(temp_piece):
+                        valid_moves.add(temp_piece)
+        return valid_moves
