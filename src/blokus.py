@@ -348,6 +348,8 @@ class Blokus(BlokusBase):
                 grid_x = anchor_x + dx
                 grid_y = anchor_y + dy
                 self._grid[grid_x][grid_y] = (self._curr_player, piece.shape.kind)
+                if (grid_x, grid_y) in self.start_positions:
+                    self.start_positions.discard((grid_x, grid_y))
 
             self._played_shapes[self._curr_player].add(piece.shape.kind)
             self._played_pieces[self._curr_player].add(piece)
