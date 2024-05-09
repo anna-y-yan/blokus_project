@@ -126,7 +126,7 @@ class Shape:
         if not self.can_be_transformed:
             return 
 
-        self.squares = [(y, -x) for x, y in self.squares]
+        self.squares = [(-y, x) for x, y in self.squares]
 
     def rotate_right(self) -> None:
         """
@@ -135,7 +135,7 @@ class Shape:
         """
         if not self.can_be_transformed:
             return  
-        self.squares = [(-y, x) for x, y in self.squares]
+        self.squares = [(y, -x) for x, y in self.squares]
 
 
 class Piece:
