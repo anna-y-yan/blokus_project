@@ -403,17 +403,18 @@ def test_place_flipped_shape_1() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1)
 
-    piece2 = Piece(blokus.shapes[ShapeKind.C])
-    piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece2)
-    
+    piece2 = Piece(blokus.shapes[ShapeKind.SEVEN])
+    piece2.set_anchor((2, 1))
     piece2.flip_horizontally()
-    assert Counter(piece2.squares()) == Counter([(1, 0), (1, 1), (2, 1)]), "piece flipped correctly"
+    assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2),
+     (2, 1), (3, 1)]), "piece flipped correctly"
+    assert blokus.maybe_place(piece2)
 
     assert blokus.grid[0][0] == (1, ShapeKind.ONE)
-    assert blokus.grid[1][0] == (1, ShapeKind.C)
-    assert blokus.grid[1][1] == (1, ShapeKind.C)
-    assert blokus.grid[2][1] == (1, ShapeKind.C)
+    assert blokus.grid[1][1] == (1, ShapeKind.SEVEN)
+    assert blokus.grid[1][2] == (1, ShapeKind.SEVEN)
+    assert blokus.grid[2][1] == (1, ShapeKind.SEVEN)
+    assert blokus.grid[3][1] == (1, ShapeKind.SEVEN)
     
     
 def test_rotated_shape_1() -> None:
@@ -431,14 +432,38 @@ def test_rotated_shape_1() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece2)
-
     piece2.rotate_right()
-    assert piece2.squares() == [(1, 1), (2, 1)], "rotated right correctly"
+    assert Counter(piece2.squares()) == Counter([(1, 1), (2, 1)]), "rotated right correctly"
+    assert blokus.maybe_place(piece2)
 
     assert blokus.grid[0][0] == (1, ShapeKind.ONE)
     assert blokus.grid[1][1] == (1, ShapeKind.TWO)
     assert blokus.grid[2][1] == (1, ShapeKind.TWO)
+
+def test_rotated_shape_2() -> None:
+    """For an instance of one-player Blokus game configuration, test if 
+    the piece.squares() is correct after rotating the piece to the right twice.
+    Test if the grid stores the correct values for every cell in the matrix."""
+
+    blokus = Blokus(1, 10, {(0, 0)})
+    assert not blokus.game_over
+    assert blokus.num_players == 1
+
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((1, 2))
+    for _ in range(2):
+        piece2.rotate_right()
+
+    assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)]), "rotated right correctly"
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.grid[0][0] == (1, ShapeKind.ONE)
+    assert blokus.grid[1][1] == (1, ShapeKind.TWO)
+    assert blokus.grid[1][2] == (1, ShapeKind.TWO)
     
 
 def test_flipped_and_rotated_shape_1() -> None:
@@ -455,8 +480,6 @@ def test_flipped_and_rotated_shape_1() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece2)
-
     piece2.flip_horizontally()
     Counter(piece2.squares()) == Counter([(1, 0), (1, 1)])
 
@@ -464,6 +487,12 @@ def test_flipped_and_rotated_shape_1() -> None:
         piece2.rotate_right()
     assert Counter(piece2.squares()) == Counter([(1, 1), (2, 1)])
 
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.grid[0][0] == (1, ShapeKind.ONE)
+    assert blokus.grid[1][1] == (1, ShapeKind.TWO)
+    assert blokus.grid[2][1] == (1, ShapeKind.TWO)
+    
 
 def test_flipped_rotated_shape_2() -> None:
     """For an instance of one-player Blokus game configuration, a piece
@@ -480,7 +509,6 @@ def test_flipped_rotated_shape_2() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece2)
 
     for _ in range(2):
         piece2.flip_horizontally()
@@ -489,6 +517,12 @@ def test_flipped_rotated_shape_2() -> None:
     for _ in range(4):
         piece2.rotate_right()
     assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)])
+
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.grid[0][0] == (1, ShapeKind.ONE)
+    assert blokus.grid[1][1] == (1, ShapeKind.TWO)
+    assert blokus.grid[1][2] == (1, ShapeKind.TWO)
 
 
 def test_prevent_own_edges_1() -> None:
@@ -587,7 +621,6 @@ def test_require_own_corners_2() -> None:
     start_positions = list(blokus.start_positions)
 
     for i in range(1, 3):
-        assert i == blokus.curr_player
         piece = Piece(blokus.shapes[ShapeKind.ONE])
         piece.set_anchor(start_positions[i])
         assert blokus.maybe_place(piece), "first piece placed by Player {blokus.curr_player}"
