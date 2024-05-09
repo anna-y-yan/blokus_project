@@ -229,22 +229,20 @@ def test_two_player_blokus_mini_game() -> None:
     piece3.set_anchor((1, 1))
     assert blokus.maybe_place(piece3)
 
-    blokus.retire()
-    assert not blokus.game_over
-
     assert blokus.curr_player == 2
     piece4 = Piece(blokus.shapes[ShapeKind.TWO])
     piece4.set_anchor((3, 3))
     assert blokus.maybe_place(piece4)
+
     blokus.retire()
-    
+    assert not blokus.game_over
+
+    blokus.retire()
     assert blokus.game_over
     
     assert blokus.winners == [1, 2]
 
     assert blokus.get_score(1) == blokus.get_score(2) == -86
-
-    test_two_player_blokus_mini_game()
 
 
 def test_exception_init() -> None:
