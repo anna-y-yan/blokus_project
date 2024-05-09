@@ -376,7 +376,7 @@ class BlokusFake(BlokusBase):
         Returns a set of starting positions on the board.
         See BlokusBase for more details.
         """
-        return self._start_positions
+        return set()  
 
     @property
     def num_players(self) -> int:
@@ -461,6 +461,17 @@ class BlokusFake(BlokusBase):
         Return [list[ShapeKind]]: the list of shapes that are not played.
         """
         return self.all_remaining[player]
+    
+    def played_shapes(self, player: int) -> list[ShapeKind]:
+        """
+        Compute the remaining shapes that aren't played
+
+        Inputs:
+            player: the player to check
+        
+        Return [list[ShapeKind]]: the list of shapes that are not played.
+        """
+        return list(self._played_shapes[player])
     
     def any_wall_collisions(self, piece: Piece) -> bool:
         """ 
@@ -583,7 +594,7 @@ class BlokusFake(BlokusBase):
         return score
 
     def available_moves(self) -> set[Piece]:
-        current_player = self.curr_player
+        current_player = self._current_player
         valid_moves = set()
 
         remaining_shapes = self.remaining_shapes(current_player)
@@ -592,7 +603,8 @@ class BlokusFake(BlokusBase):
             shape = self.shapes[shape_kind]
             for row in range(self.size):
                 for col in range(self.size):
-                    temp_piece = Piece(shape.copy(), Point(row, col))
+                    temp_piece = Piece(shape)
+                    temp_piece.set_anchor((row, col))
                     if self.legal_to_place(temp_piece):
                         valid_moves.add(temp_piece)
         return valid_moves
