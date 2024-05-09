@@ -75,19 +75,19 @@ def test_some_flipped_shapes() -> None:
 
     test_shapes: dict[ShapeKind, Shape] = {
         ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
-        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, 0), (-1, 1), 
-    (0, 0), (1, 0)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, 1),
+    (-1, 0), (0, 0), (1, 0)]),
         ShapeKind.A: Shape(ShapeKind.A, (1, 1), True, [(-1, 0), 
-    (0, -1), (0, 0), (0, 1)]),
-        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0), (-1, 0), 
-    (0, 0), (1, -1), (1, 0)]),
-        ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, -1), (0, -1),
-    (0, 0), (1, 0), (2, 0)]),
+    (0, 1), (0, 0), (0, -1)]),
+        ShapeKind.L: Shape(ShapeKind.L, (0, 2), True, [(-2, 0),
+    (-1, 0), (0, 0), (1, 0), (1, -1)]),
+        ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, -1),
+    (0, 0), (0, -1), (1, 0), (2, 0)]),
     }
     
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
-        shape.flip_horizontally
+        shape.flip_horizontally()
         assert shape.squares == test_shape.squares
 
 
@@ -99,8 +99,8 @@ def test_some_left_rotated_shapes() -> None:
 
     test_shapes: dict[ShapeKind, Shape] = {
         ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
-        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2), (0, -1),
-    (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, 2),
+    (0, 1), (0, 0), (0, -1), (0, -2)]),
         ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(0, -1),
     (0, 0), (0, 1), (1, -1)]),
         ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -2),
@@ -109,7 +109,7 @@ def test_some_left_rotated_shapes() -> None:
 
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
-        shape.rotate_left
+        shape.rotate_left()
         assert shape.squares == test_shape.squares
 
 
@@ -133,7 +133,7 @@ def test_some_right_rotated_shapes() -> None:
 
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
-        shape.rotate_right
+        shape.rotate_right()
         assert shape.squares == test_shape.squares
 
 
@@ -141,17 +141,15 @@ def test_some_cardinal_neighbors() -> None:
     """Test if Piece.cardinal_neighbors correctly computes the cardinal 
     neighbors of at least three kinds of pieces. """
 
-    blokus = Blokus(2, 14, {(4, 4), (9, 9)})
+    blokus = Blokus(2, 20, {(0, 0), (19, 19)})
 
     expected: dict[ShapeKind, set[Point]] = {
         ShapeKind.ONE: {(-1, 0), (0, -1), (1, 0), (0, 1)},
         ShapeKind.TWO: {(-1, 0), (0, -1), (-1, 1), (1, 0), (1, 1), (0, 2)},
-        ShapeKind.THREE: {(-1, -1), (-1, 0), (-1, 1), (0, -2), (0, 2), (1, -1),
-                          (1, 0), (1, 1)},
-        ShapeKind.SEVEN: {(-1, 0), (0, -1), (1, 0), 
-                          (-1, 1), (0, 2), (1, 2), (2, 2), (2, 0), (3, 1)},
+        ShapeKind.SEVEN: {(-2, -1), (-2, 0), (-1, -2), (-1, 1), (0, -1), (0, 1),
+                          (1, -1), (1, 1), (2, 0)},
         ShapeKind.LETTER_O: {(-1, 0), (0, -1), (-1, 1), 
-                             (1, -1), (0, 2), (1, 2), (2, 0), (2, 1)},
+                            (1, -1), (0, 2), (1, 2), (2, 0), (2, 1)},
     }
 
     for shape_kind, squares in expected.items():
@@ -194,7 +192,7 @@ def test_one_player_blokus_mini_game() -> None:
     piece1 = Piece(blokus.shapes[ShapeKind.ONE])  
     piece1.set_anchor((0, 0))
     piece2 = Piece(blokus.shapes[ShapeKind.TWO]) 
-    piece2.set_anchor((0, 1))
+    piece2.set_anchor((1, 1))
     
     assert blokus.maybe_place(piece1)
     assert blokus.maybe_place(piece2)
@@ -214,7 +212,7 @@ def test_two_player_blokus_mini_game() -> None:
     """In a two-player Blokus mini game configuration, test that the player
     can place two or more pieces before retiring."""
 
-    blokus = Blokus(2, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+    blokus = Blokus(2, 5, {(0, 0), (4, 4)})
 
     assert not blokus.game_over
 
@@ -224,12 +222,12 @@ def test_two_player_blokus_mini_game() -> None:
     assert blokus.maybe_place(piece1)
 
     assert blokus.curr_player == 2
-    piece2 = Piece(blokus.shapes[ShapeKind.TWO]) 
+    piece2 = Piece(blokus.shapes[ShapeKind.ONE]) 
     piece2.set_anchor((4, 4))
     assert blokus.maybe_place(piece2)
 
     assert blokus.curr_player == 1
-    piece3 = Piece(blokus.shapes[ShapeKind.THREE])
+    piece3 = Piece(blokus.shapes[ShapeKind.TWO])
     piece3.set_anchor((1, 1))
     assert blokus.maybe_place(piece3)
 
@@ -237,17 +235,16 @@ def test_two_player_blokus_mini_game() -> None:
     assert not blokus.game_over
 
     assert blokus.curr_player == 2
-    piece4 = Piece(blokus.shapes[ShapeKind.FOUR])
-    piece4.set_anchor((2, 3))
+    piece4 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece4.set_anchor((3, 3))
     assert blokus.maybe_place(piece4)
     blokus.retire()
     
     assert blokus.game_over
     
-    assert blokus.winners == 2
+    assert blokus.winners == [1, 2]
 
-    assert blokus.get_score(1) == -81
-    assert blokus.get_score(2) == -78
+    assert blokus.get_score(1) == blokus.get_score(2) == -86
 
     test_two_player_blokus_mini_game()
 
@@ -340,7 +337,7 @@ def test_start_positions_2() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1)
 
-    piece2 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     assert blokus.curr_player == 2, "Player 2 starts"
     piece2.set_anchor((1, 0))
     assert not blokus.maybe_place(piece2), "Must cover start position before playing any piece"
@@ -351,12 +348,12 @@ def test_start_positions_2() -> None:
     assert blokus.maybe_place(piece2) 
 
     assert blokus.curr_player == 1
-    piece3 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece3 = Piece(blokus.shapes[ShapeKind.THREE])
     piece3.set_anchor((1, 1))
     assert blokus.maybe_place(piece3) 
 
     assert blokus.curr_player == 2
-    piece4 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece4 = Piece(blokus.shapes[ShapeKind.FOUR])
     piece4.set_anchor((3, 3))
     assert blokus.maybe_place(piece4)
 
@@ -515,14 +512,12 @@ def test_prevent_own_edges_2() -> None:
     assert blokus.num_players == 2
 
     start_positions = list(blokus.start_positions)
-    played_pieces: dict[int, Piece] = {}
 
     for player in range(2):
         assert player + 1 == blokus.curr_player
         piece = Piece(blokus.shapes[ShapeKind.ONE])
         piece.set_anchor(start_positions[player])
         assert blokus.maybe_place(piece)
-        played_pieces[player + 1] = piece
     
     #Player 1 Verifies
     assert blokus.curr_player == 1
@@ -662,7 +657,7 @@ def play_all_pieces_helper(blokus: "Blokus",
         placed = False
         for i, move in enumerate(moves):
             if move not in played_pieces:
-                if corner_helper(blokus, moves[i - 1]):
+                if blokus.legal_to_place(move):
                     played_pieces.add(move)
                     placed = True
                     break

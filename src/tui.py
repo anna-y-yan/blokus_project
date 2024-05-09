@@ -23,42 +23,56 @@ def main() -> None:
     curses.wrapper(_main)
 
 def _main(screen: Any) -> None:
+    curses.curs_set(0) #make cursor invisible
 
     # Color 0 is defined as WHITE on BLACK
-    # player 1 will be color 1, player 2 color 2 ... etc. 
+    # player 1 will be color 1, player 2 color 2 ... etc.
     curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
     curses.init_pair(2, curses.COLOR_YELLOW, curses.COLOR_BLACK)
     curses.init_pair(3, curses.COLOR_BLUE, curses.COLOR_BLACK)
     curses.init_pair(4, curses.COLOR_BLACK, curses.COLOR_BLACK)
 
     tui = TUI(screen)
-    pending_shapekind, pending_piece, pending_shape = tui.get_pending_piece()
+    pending_shapekind, pending_piece, player = tui.get_pending_piece()
 
     while True:
         tui.print_board(pending_piece)
-        tui.print_player_pieces()
+        tui.print_player_pieces(pending_shapekind, player)
         tui.print_current_player()
 
         c = screen.getch()  # Get a single character
         if c == ESC:
-            screen.addstr("\nThanks for visiting! Press any key to exit.\n")
+            screen.addstr("\nThanks for playing! Press any key to exit.\n")
             screen.getch()
             break  # Exit the while loop
 
         elif c in ARROW_KEYS:
             pending_piece = tui.move_piece(pending_piece, c)
+            screen.clear() 
 
         elif c in ENTER_KEYS:
-            tui.place_pending_piece(pending_piece)
-            pass
+            if tui.place_pending_piece(pending_piece):
+                #get pending piece of next player once one is placed down
+                pending_shapekind, pending_piece, player = tui.get_pending_piece()
+                screen.clear() 
+            else:
+                #if the piece wasn't successfully placed, no change to board
+                screen.clear()
 
 class TUI:
-    def __init__(self, screen):
+    def __init__(self, screen: Any):
+        """
+        Constructor for TUI class
+
+        Inputs: screen[Any]
+
+        Creates TUI object with screen attribute
+        """
         if len(sys.argv) == 2:
             if sys.argv[1] == "duo":
                 num_players = 2
                 board_size = 14
-                start_pos = {(4, 4), (9, 9)}
+                start_pos: set[Point] = {(4, 4), (9, 9)}
             elif sys.argv[1] == "mono":
                 num_players = 1
                 board_size = 11
@@ -66,7 +80,7 @@ class TUI:
             else:
                 num_players = 2
                 board_size = int(sys.argv[1])
-                start_pos: set[Point] = {(0, 0), (0, board_size - 1),
+                start_pos = {(0, 0), (0, board_size - 1),
                                         (board_size - 1, 0),
                                         (board_size - 1, board_size - 1)}
             blokus = BlokusFake(num_players, board_size, start_pos)
@@ -76,12 +90,12 @@ class TUI:
         
         self.screen = screen
 
-    def print_board(self, pending_piece) -> None:
+    def print_board(self, pending_piece: Piece) -> None:
         """
         Prints the board to the screen
 
         Inputs:
-            blokus: The blokus game to print
+            pending_piece [Piece]: the current pending piece
 
         Returns: None, prints board
         """
@@ -100,20 +114,22 @@ class TUI:
                 v = grid[r][c]
                 #print start positions, current pending piece, empty squares
                 if v is None:
-                    if (r, c) in board_start_pos:
-                        self._print(" * ", 0)
-                    elif (r, c) in pending_piece.squares():
-                        self._print(" # ", 0)
+                    if (r, c) in pending_piece.squares():
+                        self._print(" ▒ ", 0)
+                    elif (r, c) in board_start_pos:
+                        self._print(" ● ", 0)
                     else:
                         self._print("   ", 0)
                 
                 #print played pieces
                 else:
                     player, piece_shape = v
-                    if player == 1:
-                        self._print(" # ", player)
-                    if player == 2:
-                        self._print(" # ", player)
+                    if (r, c) in pending_piece.squares():
+                        self._print(" ▒ ", 0)
+                    elif player == 1:
+                        self._print(" █ ", player)
+                    elif player == 2:
+                        self._print(" █ ", player)
                 self._print("|", 0)
             self._print("\n", 0)
             if r < nrows - 1:
@@ -121,18 +137,24 @@ class TUI:
             else:
                 self._print("└" + ("───┴" * (ncols-1)) + "───┘\n", 0)
 
-    def print_player_pieces(self) -> None:
+    def print_player_pieces(self, pending_shapekind: ShapeKind,
+                            pending_player: int) -> None:
         """
         Prints each player's piece summary to the screen
 
         Inputs:
-            blokus: The blokus game
+            pending_shapekind: the shapekind that is currently pending
+            player: the player for which the piece is pending
 
         Returns: None, prints piece summary
         """
         blokus = self.blokus
         for player in range(1, blokus.num_players + 1):
             for kind in ShapeKind:
+                #pending piece for current player is in white
+                if player == pending_player:
+                    if kind == pending_shapekind:
+                        self._print(kind.value + " ", 0)
                 if kind in blokus.remaining_shapes(player):
                     self._print(kind.value + " ", player)
                 else:
@@ -143,23 +165,23 @@ class TUI:
         """
         Prints the current player
 
-        Inputs:
-            blokus: The blokus game
+        Inputs: None
 
         Returns: None, prints current player
         """
         blokus = self.blokus
-        self._print(f"Current Player : {blokus.curr_player}", 0)
+        self._print("\nCurrent Player :", 0)
+        self._print(f" {blokus.curr_player}", blokus.curr_player)
 
-    def get_pending_piece(self) -> tuple[ShapeKind, Piece, Shape]:
+    def get_pending_piece(self) -> tuple[ShapeKind, Piece, int]:
         """
         Selects and returns the pending piece for the current player
 
-        Inputs:
-            blokus: The blokus game
-            player: A player in the blokus game
+        Inputs: None
 
-        Returns: [ShapeKind] The pending piece
+        Returns:
+            tuple[ShapeKind, Piece, int]: the pending piece's ShapeKind,
+                                    the pending piece, and the current player
         """
         blokus = self.blokus
         player = blokus.curr_player
@@ -168,28 +190,65 @@ class TUI:
         mid_point = blokus.size // 2
         piece = Piece(shape)
         piece.set_anchor((mid_point, mid_point))
-        return (shape_kind, piece, shape)
+        return (shape_kind, piece, player)
 
-    def move_piece(self, pending_piece: Piece, direction) -> Piece:
+    def move_piece(self, pending_piece: Piece, direction: Any) -> Piece:
+        """
+        Moves the pending piece around the board based on keyboard input 
+
+        Inputs: 
+            pending_piece [Piece]: the pending piece
+            direction [Any]: a keyboard input from ARROW_KEYS
+        
+        Returns: [Piece] the moved pending piece
+        """
+        blokus = self.blokus
+        assert(pending_piece.anchor is not None)
         (x, y) = pending_piece.anchor
         if direction == curses.KEY_LEFT:
-            pending_piece.set_anchor((x - 1, y))
-        if direction == curses.KEY_RIGHT:
-            pending_piece.set_anchor((x + 1, y))
-        if direction == curses.KEY_UP:
-            pending_piece.set_anchor((x, y + 1))
-        if direction == curses.KEY_DOWN:
             pending_piece.set_anchor((x, y - 1))
+        if direction == curses.KEY_RIGHT:
+            pending_piece.set_anchor((x, y + 1))
+        if direction == curses.KEY_UP:
+            pending_piece.set_anchor((x - 1, y))
+        if direction == curses.KEY_DOWN:
+            pending_piece.set_anchor((x + 1, y))
+        
+        if blokus.any_wall_collisions(pending_piece):
+            self._print("Illegal move", 0)
+            pending_piece.set_anchor((x,y))
+            return pending_piece
+        
         return pending_piece
 
-    def place_pending_piece(self, pending_piece) -> None:
+    def place_pending_piece(self, pending_piece: Piece) -> bool:
+        """
+        Place the pending piece on the board
+
+        Inputs:
+            pending_piece[Piece]: the pending_piece
+        
+        Returns: True if piece was placed, False otherwise
+        """
         blokus = self.blokus
+
+        #if pending piece collides with another piece
+        if not blokus.legal_to_place(pending_piece):
+            return False
         blokus.maybe_place(pending_piece)
+        return True
 
-    def _print(self, string: str, color: int): 
+    def _print(self, string: str, color: int) -> None:
+        """
+        Prints strings to screen in given color
+
+        Inputs:
+            string [str]: the string to print
+            color [int]: print color based on definitions from curses.init_pair
+        
+        Returns: None, adds string to screen using curses addstr()
+        """
         self.screen.addstr(string, curses.color_pair(color))
-
 
 if __name__ == '__main__':
     main()
-    
