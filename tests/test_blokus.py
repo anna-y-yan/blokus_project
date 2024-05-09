@@ -337,7 +337,7 @@ def test_start_positions_2() -> None:
     #Player 1 places first piece
     assert blokus.curr_player == 1, "Player 1 starts"
     piece1.set_anchor((0, 1))
-    assert not blokus.maybe_place(piece1), "Must cover start position before playing any piece"
+    assert not blokus.maybe_place(piece1), "Must cover start position"
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1)
 
@@ -345,7 +345,7 @@ def test_start_positions_2() -> None:
     assert blokus.curr_player == 2, "Player 2 starts"
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 0))
-    assert not blokus.maybe_place(piece2), "Must cover start position before playing any piece"
+    assert not blokus.maybe_place(piece2), "Must cover start position"
     piece2.set_anchor((0, 0))
     assert not blokus.maybe_place(piece2), "Must not cover the already covered start position"
 
@@ -353,16 +353,10 @@ def test_start_positions_2() -> None:
     assert blokus.maybe_place(piece2) 
 
     #Player 1 places second piece
-    assert blokus.curr_player == 1
-    piece3 = Piece(blokus.shapes[ShapeKind.THREE])
-    piece3.set_anchor((1, 2))
-    assert blokus.maybe_place(piece3) 
+    place_piece_helper(blokus, 1, ShapeKind.THREE, (1, 2))
 
     #Player 2 places second piece
-    assert blokus.curr_player == 2
-    piece4 = Piece(blokus.shapes[ShapeKind.ONE])
-    piece4.set_anchor((3, 2))
-    assert blokus.maybe_place(piece4)
+    place_piece_helper(blokus, 2, ShapeKind.ONE, (3, 2))
 
 def place_piece_helper(blokus: "Blokus", player: int,
                         shape: Shape, anchor: tuple[int, int]) -> None:
@@ -698,6 +692,7 @@ def test_some_available_moves() -> None:
     assert blokus.maybe_place(piece2), "second piece placed"
     moves_after_second = len(blokus.available_moves())
     assert moves_after_first > moves_after_second, "available moves decreases, second"
+
 
 def play_all_pieces_helper(blokus: "Blokus") -> bool:
     """
