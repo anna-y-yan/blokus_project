@@ -349,19 +349,19 @@ def test_start_positions_2() -> None:
     piece2.set_anchor((0, 0))
     assert not blokus.maybe_place(piece2), "Must not cover the already covered start position"
 
-    piece2.set_anchor((4, 4))
+    piece2.set_anchor((4, 3))
     assert blokus.maybe_place(piece2) 
 
     #Player 1 places second piece
     assert blokus.curr_player == 1
     piece3 = Piece(blokus.shapes[ShapeKind.THREE])
-    piece3.set_anchor((1, 1))
+    piece3.set_anchor((1, 2))
     assert blokus.maybe_place(piece3) 
 
     #Player 2 places second piece
     assert blokus.curr_player == 2
-    piece4 = Piece(blokus.shapes[ShapeKind.FOUR])
-    piece4.set_anchor((3, 3))
+    piece4 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece4.set_anchor((3, 2))
     assert blokus.maybe_place(piece4)
 
 
