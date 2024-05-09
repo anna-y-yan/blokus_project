@@ -702,9 +702,33 @@ def play_all_pieces_helper(blokus: "Blokus") -> bool:
 
     Returns [bool]: True if all the pieces are played, False otherwise
     """
+    played_pieces: dict[Piece, tuple[int, int]] = {}
     moves = blokus.available_moves()
-    for move in moves:
-        
+
+    piece1 = Piece(blokus.shapes[ShapeKind.TWO])
+    played_pieces[piece1] = (0, 0)
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+    
+    while moves:
+        curr_move = moves.pop()
+
+        if curr_move in played_pieces:
+            continue
+
+        for neighbor in curr_move.intercardinal_neighbors():
+            x, y = neighbor
+            new_shape = [shape for shape in blokus.remaining_shapes()]
+            new_move = Piece(new_shape)
+            new_move.set_anchor((x, y))
+            if blokus.maybe_place(new_move):
+                played_pieces[new_move] = (x, y)
+            else:
+                continue
+    
+    if len(blokus.available_moves()) == 0:
+        return True
+    return False
 
 
 def test_no_available_moves() -> None:
@@ -718,7 +742,7 @@ def test_no_available_moves() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece placed"
 
-    assert play_all_pieces_helper(blokus, piece1)
+    assert play_all_pieces_helper(blokus)
     assert len(blokus.available_moves()) == 0, "No available moves left"
     assert blokus.game_over, "game is over"
 
@@ -735,7 +759,7 @@ def test_15_points() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece played"
 
-    if play_all_pieces_helper(blokus, piece1):
+    if play_all_pieces_helper(blokus):
         assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
         assert blokus.get_score(1) == 15, "15 points for placing all the pieces"
         assert blokus.game_over, "the game is over"
@@ -755,7 +779,7 @@ def test_21_points() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece played"
 
-    if play_all_pieces_helper(blokus, piece1): 
+    if play_all_pieces_helper(blokus): 
         assert blokus._played_shapes[1][20] == ShapeKind.ONE, "last piece is ONE"
         assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
         assert blokus.get_score(1) == 21, "21 points for placing all the pieces"
