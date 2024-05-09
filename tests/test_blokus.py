@@ -364,6 +364,22 @@ def test_start_positions_2() -> None:
     piece4.set_anchor((3, 2))
     assert blokus.maybe_place(piece4)
 
+def place_piece_helper(blokus: "Blokus", player: int,
+                        shape: Shape, anchor: tuple[int, int]) -> None:
+    """
+    Places a piece
+    Inputs:
+        blokus ["Blokus"]: a given blokus game
+        player [int]: a player
+        shape ["Shape"]: a shape
+        anchor [tuple[int, int]]: a given anchor point
+        
+    Returns None
+    """
+    assert blokus.curr_player == player
+    piece = Piece(blokus.shapes[shape])
+    piece.set_anchor(anchor)
+    assert blokus.maybe_place(piece)
 
 def test_start_positions_3() -> None:
     """Same tests as in test_start_positions_2, but with four start positions"""
@@ -372,22 +388,29 @@ def test_start_positions_3() -> None:
     assert not blokus.game_over
     assert blokus.num_players == 4
     
-    start_position = list(blokus.start_positions)
-    for player in range(1, blokus.num_players + 1):
-        assert player == blokus.curr_player, f"current player is Player {player}"
-        piece1 = Piece(blokus.shapes[ShapeKind.ONE])
-        piece1.set_anchor(start_position[player - 1])
-        assert blokus.maybe_place(piece1), f"Player {player} places at start position {start_position[player - 1]}"
+    #Player 1 places 1st piece
+    place_piece_helper(blokus, 1, ShapeKind.ONE, (0, 0))
+
+    #Player 2 places 1st piece
+    place_piece_helper(blokus, 2, ShapeKind.ONE, (9, 9))
+
+    #Player 3 places 1st piece
+    place_piece_helper(blokus, 3, ShapeKind.ONE, (0, 9))
+
+    #Player 4 places 1st piece
+    place_piece_helper(blokus, 4, ShapeKind.ONE, (9, 0))
     
-        piece2 = Piece(blokus.shapes[ShapeKind.TWO])
-        x, y = start_position[player - 1]
-        if (x+1, y+1) in piece1.intercardinal_neighbors():
-            piece2.set_anchor((x+1, y+1))
-        elif (x-1, y-1) in piece1.intercardinal_neighbors():
-            piece2.set_anchor((x-1, y-1))
-        
-        assert blokus.maybe_place(piece2), f"Player {player} places a second piece"
-        assert blokus.curr_player == player % 4 + 1, f"Player {player}, it's {player%4+1}"
+    #Player 1 places 2nd piece
+    place_piece_helper(blokus, 1, ShapeKind.TWO, (1, 1))
+
+    #Player 2 places 2nd piece
+    place_piece_helper(blokus, 2, ShapeKind.TWO, (8, 7))
+
+    #Player 3 places 3rd piece
+    place_piece_helper(blokus, 3, ShapeKind.TWO, (1, 7))
+
+    #Player 4 places 4th piece
+    place_piece_helper(blokus, 4, ShapeKind.TWO, (8, 1))
 
 
 def test_place_flipped_shape_1() -> None:
