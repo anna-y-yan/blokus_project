@@ -55,11 +55,47 @@ def test_shapes_loaded() -> None:
     blokus = Blokus(2, 14, {(4, 4), (9, 9)})
     assert len(blokus.shapes) == 21
 
-    expected_shapes: dict[ShapeKind, Shape] ={}
-    for kind, defintion in shape_definitions.definitions.items():
-        exp_shape = piece.Shape.from_string(kind, defintion)
-        expected_shapes[kind] = exp_shape
-
+    expected_shapes: dict[ShapeKind, Shape] ={
+    ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
+    ShapeKind.TWO: Shape(ShapeKind.TWO, (0, 0), True, [(0, 0), (0, 1)]),
+    ShapeKind.THREE: Shape(ShapeKind.THREE, (0, 1), True, [(0, -1),
+    (0, 0), (0, 1)]),
+    ShapeKind.C: Shape(ShapeKind.C, (0, 0), True, [(0, 0), (0, 1), (1, 0)]),
+    ShapeKind.FOUR: Shape(ShapeKind.FOUR, (0, 1), True, [(0, -1), (0, 0),
+    (0, 1), (0, 2)]),
+    ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(-1, -1), (-1, 0),
+    (0, 0), (1, 0)]),
+    ShapeKind.S: Shape(ShapeKind.S, (0, 1), True, [(0, 0), (0, 1),
+    (1, -1), (1, 0)]),
+    ShapeKind.LETTER_O: Shape(ShapeKind.LETTER_O, (0, 0), False, [(0, 0),
+    (0, 1), (1, 0), (1, 1)]),
+    ShapeKind.A: Shape(ShapeKind.A, (1, 1), True, [(-1, 0), (0, -1),
+    (0, 0), (0, 1)]),
+    ShapeKind.F: Shape(ShapeKind.F, (1, 1), True, [(-1, 0), (-1, 1),
+    (0, -1), (0, 0), (1, 0)]),
+    ShapeKind.FIVE: Shape(ShapeKind.FIVE, (2, 0), True, [(-2, 0), (-1, 0),
+    (0, 0), (1, 0), (2, 0)]),
+    ShapeKind.L: Shape(ShapeKind.L, (2, 0), True, [(-2, 0), (-1, 0),
+    (0, 0), (1, 0), (1, 1)]),
+    ShapeKind.N: Shape(ShapeKind.N, (1, 0), True, [(-1, 1), (0, 0),
+    (0, 1), (1, 0), (2, 0)]),
+    ShapeKind.P: Shape(ShapeKind.P, (1, 1), True, [(-1, -1), (-1, 0),
+    (0, -1), (0, 0), (1, -1)]),
+    ShapeKind.T: Shape(ShapeKind.T, (1, 1), True, [(-1, -1), (-1, 0),
+    (-1, 1), (0, 0), (1, 0)]),
+    ShapeKind.U: Shape(ShapeKind.U, (1, 1), True, [(-1, -1), (-1, 1),
+    (0, -1), (0, 0), (0, 1)]),
+    ShapeKind.V: Shape(ShapeKind.V, (1, 1), True, [(-1, 1), (0, 1),
+    (1, -1), (1, 0), (1, 1)]),
+    ShapeKind.W: Shape(ShapeKind.W, (1, 1), True, [(-1, 1), (0, 0),
+    (0, 1), (1, -1), (1, 0)]),
+    ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -1),
+    (0, 0), (0, 1), (1, 0)]),
+    ShapeKind.Y: Shape(ShapeKind.Y, (1, 1), True, [(-1, 0), (0, -1),
+    (0, 0), (1, 0), (2, 0)]),
+    ShapeKind.Z: Shape(ShapeKind.Z, (1, 1), True, [(-1, -1), (-1, 0),
+    (0, 0), (1, 0), (1, 1)]),
+}
     for shape_kind, shape in blokus.shapes.items():
         expected = expected_shapes[shape_kind]
         assert shape_kind in blokus.shapes
