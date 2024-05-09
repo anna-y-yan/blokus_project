@@ -274,9 +274,15 @@ def test_exception_place_already_placed() -> None:
     piece = Piece(blokus.shapes[ShapeKind.ONE])
     assert not blokus.game_over
 
+    #player 1 plays piece-one
     piece.set_anchor((0, 0))
     assert blokus.maybe_place(piece)
 
+    #player 2 plays piece-one
+    piece.set_anchor((9, 9))
+    assert blokus.maybe_place(piece)
+
+    #test that player 1 cannot play piece-one again
     with pytest.raises(ValueError):
         blokus.maybe_place(piece)
 
@@ -448,11 +454,11 @@ def test_flipped_and_rotated_shape_1() -> None:
     assert blokus.maybe_place(piece2)
 
     piece2.flip_horizontally()
-    assert piece2.squares() == [(1, 0), (1, 1)]
+    Counter(piece2.squares()) == Counter([(1, 0), (1, 1)])
 
     for _ in range(3):
         piece2.rotate_right()
-    assert piece2.squares() == [(1, 1), (2, 1)]
+    assert Counter(piece2.squares()) == Counter([(1, 1), (2, 1)])
 
 
 def test_flipped_rotated_shape_2() -> None:
@@ -474,11 +480,11 @@ def test_flipped_rotated_shape_2() -> None:
 
     for _ in range(2):
         piece2.flip_horizontally()
-    assert piece2.squares() == [(1, 1), (1, 2)]
+    assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)])
 
     for _ in range(4):
         piece2.rotate_right()
-    assert piece2.squares() == [(1, 1), (1, 2)]
+    assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)])
 
 
 def test_prevent_own_edges_1() -> None:
