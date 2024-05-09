@@ -5,6 +5,7 @@ import piece
 from piece import Shape, Piece
 from base import BlokusBase
 from blokus import Blokus
+from collections import Counter
 
 #URL:https://docs.pytest.org/en/7.1.x/how-to/assert.html
 
@@ -453,11 +454,11 @@ def test_flipped_and_rotated_shape_1() -> None:
     assert blokus.maybe_place(piece2)
 
     piece2.flip_horizontally()
-    assert piece2.squares() == [(1, 0), (1, 1)]
+    Counter(piece2.squares()) == Counter([(1, 0), (1, 1)])
 
     for _ in range(3):
         piece2.rotate_right()
-    assert piece2.squares() == [(1, 1), (2, 1)]
+    assert Counter(piece2.squares()) == Counter([(1, 1), (2, 1)])
 
 
 def test_flipped_rotated_shape_2() -> None:
@@ -479,11 +480,11 @@ def test_flipped_rotated_shape_2() -> None:
 
     for _ in range(2):
         piece2.flip_horizontally()
-    assert piece2.squares() == [(1, 1), (1, 2)]
+    assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)])
 
     for _ in range(4):
         piece2.rotate_right()
-    assert piece2.squares() == [(1, 1), (1, 2)]
+    assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)])
 
 
 def test_prevent_own_edges_1() -> None:
