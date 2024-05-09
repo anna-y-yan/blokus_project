@@ -7,7 +7,6 @@ from base import BlokusBase
 from blokus import Blokus
 from collections import Counter
 
-#URL:https://docs.pytest.org/en/7.1.x/how-to/assert.html
 
 Point = tuple[int, int]
 
@@ -215,25 +214,17 @@ def test_two_player_blokus_mini_game() -> None:
 
     assert not blokus.game_over
 
-    assert blokus.curr_player == 1
-    piece1 = Piece(blokus.shapes[ShapeKind.ONE])  
-    piece1.set_anchor((0, 0))
-    assert blokus.maybe_place(piece1)
+    #Player 1 places 1st piece
+    place_piece_helper(blokus, 1, ShapeKind.ONE, (0, 0))
 
-    assert blokus.curr_player == 2
-    piece2 = Piece(blokus.shapes[ShapeKind.ONE]) 
-    piece2.set_anchor((4, 4))
-    assert blokus.maybe_place(piece2)
+    #Player 2 places 1st piece
+    place_piece_helper(blokus, 2, ShapeKind.ONE, (4, 4))
 
-    assert blokus.curr_player == 1
-    piece3 = Piece(blokus.shapes[ShapeKind.TWO])
-    piece3.set_anchor((1, 1))
-    assert blokus.maybe_place(piece3)
+    #Player 1 places 2nd piece
+    place_piece_helper(blokus, 1, ShapeKind.TWO, (1, 1))
 
-    assert blokus.curr_player == 2
-    piece4 = Piece(blokus.shapes[ShapeKind.TWO])
-    piece4.set_anchor((3, 2))
-    assert blokus.maybe_place(piece4)
+    #Player 2 places 2nd piece
+    place_piece_helper(blokus, 2, ShapeKind.TWO, (3, 2))
 
     blokus.retire()
     assert not blokus.game_over
