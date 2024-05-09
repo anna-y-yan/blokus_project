@@ -340,7 +340,8 @@ class Blokus(BlokusBase):
         """
         if piece.shape.kind in self._played_shapes[self._curr_player]:
             raise ValueError("This shape has already been played by this player.")
-        assert(piece.anchor is not None)
+        if piece.anchor is None:
+            raise ValueError("Anchor point should not be None")
         if self.legal_to_place(piece):
             anchor_x, anchor_y = piece.anchor
             for dx, dy in piece.shape.squares:
