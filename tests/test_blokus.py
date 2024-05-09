@@ -273,9 +273,15 @@ def test_exception_place_already_placed() -> None:
     piece = Piece(blokus.shapes[ShapeKind.ONE])
     assert not blokus.game_over
 
+    #player 1 plays piece-one
     piece.set_anchor((0, 0))
     assert blokus.maybe_place(piece)
 
+    #player 2 plays piece-one
+    piece.set_anchor((9, 9))
+    assert blokus.maybe_place(piece)
+
+    #test that player 1 cannot play piece-one again
     with pytest.raises(ValueError):
         blokus.maybe_place(piece)
 
