@@ -416,7 +416,8 @@ class Blokus(BlokusBase):
                 for rotation in range(4):  
                     for row in range(self.size):
                         for col in range(self.size):
-                            temp_piece = Piece(shape, Point(row, col))  
+                            temp_piece = Piece(shape, Point([row, col]))  
+                            Piece.set_anchor(temp_piece, Point([row, col]))
 
                             if flip == 1:
                                 temp_piece.flip_horizontally()
