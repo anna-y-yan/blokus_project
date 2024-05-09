@@ -89,7 +89,7 @@ def test_some_flipped_shapes() -> None:
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
         shape.flip_horizontally()
-        assert Counter(shape.squares) == Counter(test_shape.squares)
+        assert shape.squares == test_shape.squares
 
 
 def test_some_left_rotated_shapes() -> None:
@@ -111,7 +111,7 @@ def test_some_left_rotated_shapes() -> None:
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
         shape.rotate_left()
-        assert Counter(shape.squares) == Counter(test_shape.squares)
+        assert shape.squares == test_shape.squares
 
 
 def test_some_right_rotated_shapes() -> None:
@@ -135,7 +135,7 @@ def test_some_right_rotated_shapes() -> None:
     for shape_kind, test_shape in test_shapes.items():
         shape = blokus.shapes[shape_kind]
         shape.rotate_right()
-        assert Counter(shape.squares) == Counter(test_shape.squares)
+        assert shape.squares == test_shape.squares
 
 
 def test_some_cardinal_neighbors() -> None:
@@ -532,7 +532,8 @@ def test_prevent_own_edges_2() -> None:
     curr_piece_1 = Piece(blokus.shapes[ShapeKind.TWO])
     curr_piece_1.set_anchor((0, 1))
     assert not blokus.maybe_place(curr_piece_1), "edge sharing"
-
+    curr_piece_1.set_anchor((0, -1))
+    curr_piece_1.squares()
     curr_piece_1.set_anchor((1, 1))
     assert blokus.maybe_place(curr_piece_1), "no edge sharing, placed"
     
