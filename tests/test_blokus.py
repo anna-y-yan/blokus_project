@@ -561,42 +561,42 @@ def test_prevent_own_edges_2() -> None:
         #assert blokus.maybe_place(piece)
     
     assert blokus.curr_player == 1
-    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
-    piece1.set_anchor((0, 0))
+    piece1 = Piece(blokus.shapes[ShapeKind.FOUR])
+    piece1.set_anchor((0, 1))
     assert blokus.maybe_place(piece1)
 
     assert blokus.curr_player == 2
-    piece2 = Piece(blokus.shapes[ShapeKind.ONE])
-    piece2.set_anchor((9, 9))
+    piece2 = Piece(blokus.shapes[ShapeKind.FIVE])
+    piece2.set_anchor((7, 9))
     assert blokus.maybe_place(piece2)
     
     #Player 1 Verifies
     assert blokus.curr_player == 1
-    curr_piece_1 = Piece(blokus.shapes[ShapeKind.TWO])
-    curr_piece_1.set_anchor((0, 1))
+    curr_piece_1 = Piece(blokus.shapes[ShapeKind.SEVEN])
+    curr_piece_1.set_anchor((3, 5))
     assert not blokus.maybe_place(curr_piece_1), "edge sharing"
-    curr_piece_1.set_anchor((1, 1))
+    curr_piece_1.set_anchor((2, 5))
     assert blokus.maybe_place(curr_piece_1), "no edge sharing, placed"
     
     #Player 2 Verifies
     assert blokus.curr_player == 2
     curr_piece_2 = Piece(blokus.shapes[ShapeKind.TWO])
-    curr_piece_2.set_anchor((8, 8))
+    curr_piece_2.set_anchor((3, 7))
     assert not blokus.maybe_place(curr_piece_2), "edge sharing"
 
-    curr_piece_2.set_anchor((8, 7))
+    curr_piece_2.set_anchor((4, 7))
     assert blokus.maybe_place(curr_piece_2), "no edge sharing, placed"
 
     #Player 1 Verifies
     assert blokus.curr_player == 1
-    curr_piece_12 = Piece(blokus.shapes[ShapeKind.C])
-    curr_piece_12.set_anchor((7, 6)), 
-    assert blokus.maybe_place(curr_piece_12),"edge sharing with other player's piece, placed"
+    curr_piece_12 = Piece(blokus.shapes[ShapeKind.ONE])
+    curr_piece_12.set_anchor((4, 6)), 
+    assert blokus.maybe_place(curr_piece_12),"1edge sharing with other player's piece, placed"
 
     #Player 2 Verifies
     assert blokus.curr_player == 2
-    curr_piece_21 = Piece(blokus.shapes[ShapeKind.C])
-    curr_piece_21.set_anchor((0, 3))
+    curr_piece_21 = Piece(blokus.shapes[ShapeKind.ONE])
+    curr_piece_21.set_anchor((5, 6))
     assert blokus.maybe_place(curr_piece_21), "edge sharing with other player's piece, placed"
 
 
