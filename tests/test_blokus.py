@@ -618,26 +618,28 @@ def test_require_own_corners_2() -> None:
     assert not blokus.game_over
     assert blokus.num_players == 2
 
-    start_positions = list(blokus.start_positions)
+    assert blokus.curr_player == 1
+    piece01 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece01.set_anchor((0, 0))
+    assert blokus.maybe_place(piece01)
 
-    for i in range(1, 3):
-        piece = Piece(blokus.shapes[ShapeKind.ONE])
-        piece.set_anchor(start_positions[i])
-        assert blokus.maybe_place(piece), "first piece placed by Player {blokus.curr_player}"
-        blokus.advance_to_next_player()
+    assert blokus.curr_player == 2
+    piece02 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece02.set_anchor((9, 9))
+    assert blokus.maybe_place(piece02)
 
     assert blokus.curr_player == 1
     piece1 = Piece(blokus.shapes[ShapeKind.TWO])
     piece1.set_anchor((0, 1))
     assert not blokus.maybe_place(piece1), "no sharing corner, wrong"
-    piece.set_anchor((1, 1))
+    piece1.set_anchor((1, 1))
     assert blokus.maybe_place(piece1), "sharing corner, second piece placed"
 
     assert blokus.curr_player == 2
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((9, 8))
     assert not blokus.maybe_place(piece2), "no sharing corner, wrong"
-    piece.set_anchor((8, 8))
+    piece2.set_anchor((8, 8))
     assert blokus.maybe_place(piece1), "sharing corner, second piece placed"
 
     assert blokus.curr_player == 1
