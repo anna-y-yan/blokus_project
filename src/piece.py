@@ -126,7 +126,7 @@ class Shape:
         by modifying the squares in place.
         """
         if not self.can_be_transformed:
-            return  
+            return 
 
         self.squares = [(y, -x) for x, y in self.squares]
 
