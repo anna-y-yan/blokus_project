@@ -84,14 +84,12 @@ class Shape:
         from textwrap import dedent
         str_shape = definition
         can_be_transformed = ("O" in str_shape) or ("@" in str_shape)
+        dedent_str_shape = dedent(str_shape)
+        shape_as_lst = dedent_str_shape.split('\n')[1:]
 
         if not can_be_transformed:
-            dedent_str_shape = dedent(str_shape)
-            shape_as_lst = dedent_str_shape.split('\n')[1:]
             origin = (0, 0)
         else:
-            dedent_str_shape = dedent(str_shape)
-            shape_as_lst = dedent_str_shape.split('\n')[1:]
             for i, row in enumerate(shape_as_lst):
                 if "O" in row:
                     origin = (i, row.index("O"))
