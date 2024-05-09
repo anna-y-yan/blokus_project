@@ -706,11 +706,6 @@ def play_all_pieces_helper(blokus: "Blokus") -> bool:
     """
     played_pieces: set[Piece] = set()
     moves = blokus.available_moves()
-
-    piece1 = Piece(blokus.shapes[ShapeKind.TWO])
-    played_pieces.add((piece1))
-    piece1.set_anchor((0, 0))
-    assert blokus.maybe_place(piece1)
     
     while moves:
         curr_move = moves.pop()
@@ -719,8 +714,6 @@ def play_all_pieces_helper(blokus: "Blokus") -> bool:
             continue
 
         for move in moves:
-            new_anchor = [(x, y) for x, y in curr_move.intercardinal_neighbors()]
-            move.set_anchor(new_anchor)
             if blokus.maybe_place(move):
                 played_pieces.add(move)
             else:
@@ -729,7 +722,6 @@ def play_all_pieces_helper(blokus: "Blokus") -> bool:
     if len(blokus.available_moves()) == 0:
         return True
     return False
-
 
 def test_no_available_moves() -> None:
     """For any instance of a Blokus configuration, play the pieces until 
