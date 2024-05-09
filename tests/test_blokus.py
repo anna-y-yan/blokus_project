@@ -1,5 +1,4 @@
 import pytest
-
 import shape_definitions
 from shape_definitions import ShapeKind
 import piece
