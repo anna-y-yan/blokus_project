@@ -206,8 +206,6 @@ def test_one_player_blokus_mini_game() -> None:
 
     assert blokus.get_score(1) == -86
 
-    test_one_player_blokus_mini_game()
-
 
 def test_two_player_blokus_mini_game() -> None:
     """In a two-player Blokus mini game configuration, test that the player
