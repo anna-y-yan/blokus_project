@@ -86,9 +86,12 @@ class Shape:
         can_be_transformed = ("O" in str_shape) or ("@" in str_shape)
 
         if not can_be_transformed:
-            origin = (0, 0)
-            shape_as_lst = (0, 0)
-            squares = [(0, 0)]
+            if kind == ShapeKind.ONE:
+                origin = (0, 0)
+                squares = [(0, 0)]
+            if kind == ShapeKind.LETTER_O:
+                origin = (0, 0)
+                squares = [(0, 0), (1, 0), (0, 1), (1, 1)]
             return Shape(kind, origin, can_be_transformed, squares)
         else:
             dedent_str_shape = dedent(str_shape)
