@@ -48,18 +48,24 @@ def _main(screen: Any) -> None:
 
         elif c in ARROW_KEYS:
             pending_piece = tui.move_piece(pending_piece, c)
-            screen.clear() 
+            screen.clear()
 
         elif c in ENTER_KEYS:
             if tui.place_pending_piece(pending_piece):
                 #get pending piece of next player once one is placed down
                 pending_shapekind, pending_piece, player = tui.get_pending_piece()
-                screen.clear() 
+                screen.clear()
             else:
                 #if the piece wasn't successfully placed, no change to board
                 screen.clear()
 
 class TUI:
+    """
+    Class for TUI of blokus game.
+    """
+    
+    screen: Any
+
     def __init__(self, screen: Any):
         """
         Constructor for TUI class
@@ -87,7 +93,7 @@ class TUI:
             self.blokus = blokus
         else:
             self._print("Usage: python3 src/tui.py BOARD_SIZE", 4)
-        
+
         self.screen = screen
 
     def print_board(self, pending_piece: Piece) -> None:
@@ -105,7 +111,7 @@ class TUI:
         nrows = len(grid)
         ncols = len(grid[0])
 
-        #Makes the top row 
+        #Makes the top row
         self._print("┌" + ("───┬" * (ncols-1)) + "───┐\n", 0)
 
         for r in range(nrows):
@@ -120,10 +126,10 @@ class TUI:
                         self._print(" ● ", 0)
                     else:
                         self._print("   ", 0)
-                
+
                 #print played pieces
                 else:
-                    player, piece_shape = v
+                    player, _ = v
                     if (r, c) in pending_piece.squares():
                         self._print(" ▒ ", 0)
                     elif player == 1:
@@ -155,7 +161,7 @@ class TUI:
                 if kind in blokus.remaining_shapes(player):
                     #pending piece for current player is in white
                     if kind == pending_shapekind and player == pending_player:
-                            self._print(kind.value + " ", 0)
+                        self._print(kind.value + " ", 0)
                     else:
                         self._print(kind.value + " ", player)
                 #if already played, will print in black
@@ -205,7 +211,7 @@ class TUI:
         Returns: [Piece] the moved pending piece
         """
         blokus = self.blokus
-        assert(pending_piece.anchor is not None)
+        assert pending_piece.anchor is not None
         (x, y) = pending_piece.anchor
         if direction == curses.KEY_LEFT:
             pending_piece.set_anchor((x, y - 1))
@@ -215,12 +221,12 @@ class TUI:
             pending_piece.set_anchor((x - 1, y))
         if direction == curses.KEY_DOWN:
             pending_piece.set_anchor((x + 1, y))
-        
+
         if blokus.any_wall_collisions(pending_piece):
             self._print("Illegal move", 0)
             pending_piece.set_anchor((x,y))
             return pending_piece
-        
+
         return pending_piece
 
     def place_pending_piece(self, pending_piece: Piece) -> bool:
