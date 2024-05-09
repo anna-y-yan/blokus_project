@@ -6,6 +6,7 @@ from piece import Point
 from typing import Optional
 from shape_definitions import ShapeKind, definitions
 from piece import Point, Shape, Piece
+import copy
 
 class Blokus(BlokusBase):
     """
@@ -298,6 +299,8 @@ class Blokus(BlokusBase):
         if len(self.remaining_shapes(self.curr_player)) == 21:
             if not self.cover_start_positions(piece):
                 return False
+            else:
+                return True
         
         if self.any_wall_collisions(piece) or self.any_collisions(piece):
             return False
