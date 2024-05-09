@@ -489,8 +489,10 @@ def test_flipped_and_rotated_shape_1() -> None:
 
     assert blokus.maybe_place(piece2)
 
-
-
+    assert blokus.grid[0][0] == (1, ShapeKind.ONE)
+    assert blokus.grid[1][1] == (1, ShapeKind.TWO)
+    assert blokus.grid[2][1] == (1, ShapeKind.TWO)
+    
 
 def test_flipped_rotated_shape_2() -> None:
     """For an instance of one-player Blokus game configuration, a piece
