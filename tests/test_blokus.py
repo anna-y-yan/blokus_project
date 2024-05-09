@@ -150,7 +150,7 @@ def test_some_cardinal_neighbors() -> None:
         ShapeKind.SEVEN: {(-2, -1), (-2, 0), (-1, -2), (-1, 1), (0, -1), (0, 1),
                           (1, -1), (1, 1), (2, 0)},
         ShapeKind.LETTER_O: {(-1, 0), (0, -1), (-1, 1), 
-                             (1, -1), (0, 2), (1, 2), (2, 0), (2, 1)},
+                            (1, -1), (0, 2), (1, 2), (2, 0), (2, 1)},
     }
 
     for shape_kind, squares in expected.items():
@@ -193,7 +193,7 @@ def test_one_player_blokus_mini_game() -> None:
     piece1 = Piece(blokus.shapes[ShapeKind.ONE])  
     piece1.set_anchor((0, 0))
     piece2 = Piece(blokus.shapes[ShapeKind.TWO]) 
-    piece2.set_anchor((0, 1))
+    piece2.set_anchor((1, 1))
     
     assert blokus.maybe_place(piece1)
     assert blokus.maybe_place(piece2)
@@ -213,7 +213,7 @@ def test_two_player_blokus_mini_game() -> None:
     """In a two-player Blokus mini game configuration, test that the player
     can place two or more pieces before retiring."""
 
-    blokus = Blokus(2, 5, {(0, 0), (4, 4), (0, 4), (4, 0), (2, 2)})
+    blokus = Blokus(2, 5, {(0, 0), (4, 4)})
 
     assert not blokus.game_over
 
@@ -237,7 +237,7 @@ def test_two_player_blokus_mini_game() -> None:
 
     assert blokus.curr_player == 2
     piece4 = Piece(blokus.shapes[ShapeKind.TWO])
-    piece4.set_anchor((2, 3))
+    piece4.set_anchor((3, 3))
     assert blokus.maybe_place(piece4)
     blokus.retire()
     
