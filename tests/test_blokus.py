@@ -99,12 +99,12 @@ def test_some_left_rotated_shapes() -> None:
 
     test_shapes: dict[ShapeKind, Shape] = {
         ShapeKind.ONE: Shape(ShapeKind.ONE, (0, 0), False, [(0, 0)]),
-        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, 2),
-    (0, 1), (0, 0), (0, -1), (0, -2)]),
-        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(0, -1),
-    (0, 0), (0, 1), (1, -1)]),
-        ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(-1, 0), (0, -2),
-    (0, 0), (0, 2), (1, 0)]),
+        ShapeKind.FIVE: Shape(ShapeKind.FIVE, (0, 2), True, [(0, -2), 
+    (0, -1), (0, 0), (0, 1), (0, 2)]),
+        ShapeKind.SEVEN: Shape(ShapeKind.SEVEN, (1, 1), True, [(1, -1),
+    (0, -1), (0, 0), (0, 1)]),
+        ShapeKind.X: Shape(ShapeKind.X, (1, 1), True, [(0, -1), 
+    (1, 0), (0, 0), (-1, 0), (0, 1)]),
     }
 
     for shape_kind, test_shape in test_shapes.items():
