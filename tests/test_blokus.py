@@ -432,14 +432,38 @@ def test_rotated_shape_1() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece2)
-
     piece2.rotate_right()
-    assert piece2.squares() == [(1, 1), (2, 1)], "rotated right correctly"
+    assert Counter(piece2.squares()) == Counter([(1, 1), (2, 1)]), "rotated right correctly"
+    assert blokus.maybe_place(piece2)
 
     assert blokus.grid[0][0] == (1, ShapeKind.ONE)
     assert blokus.grid[1][1] == (1, ShapeKind.TWO)
     assert blokus.grid[2][1] == (1, ShapeKind.TWO)
+
+def test_rotated_shape_2() -> None:
+    """For an instance of one-player Blokus game configuration, test if 
+    the piece.squares() is correct after rotating the piece to the right twice.
+    Test if the grid stores the correct values for every cell in the matrix."""
+
+    blokus = Blokus(1, 10, {(0, 0)})
+    assert not blokus.game_over
+    assert blokus.num_players == 1
+
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((1, 2))
+    for _ in range(2):
+        piece2.rotate_right()
+
+    assert Counter(piece2.squares()) == Counter([(1, 1), (1, 2)]), "rotated right correctly"
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.grid[0][0] == (1, ShapeKind.ONE)
+    assert blokus.grid[1][1] == (1, ShapeKind.TWO)
+    assert blokus.grid[1][2] == (1, ShapeKind.TWO)
     
 
 def test_flipped_and_rotated_shape_1() -> None:
@@ -456,14 +480,16 @@ def test_flipped_and_rotated_shape_1() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece2)
-
     piece2.flip_horizontally()
     Counter(piece2.squares()) == Counter([(1, 0), (1, 1)])
 
     for _ in range(3):
         piece2.rotate_right()
     assert Counter(piece2.squares()) == Counter([(1, 1), (2, 1)])
+
+    assert blokus.maybe_place(piece2)
+
+
 
 
 def test_flipped_rotated_shape_2() -> None:
