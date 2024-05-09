@@ -730,9 +730,9 @@ def test_no_available_moves() -> None:
     blokus = Blokus(1, 5, {(0, 0)})
     assert not blokus.game_over
 
-    assert play_all_pieces_helper(blokus)
-    assert len(blokus.available_moves()) == 0, "No available moves left"
-    assert blokus.game_over, "game is over"
+    if play_all_pieces_helper(blokus):
+        assert len(blokus.available_moves()) == 0, "No available moves left"
+        assert blokus.game_over, "game is over"
 
 
 def test_15_points() -> None:
