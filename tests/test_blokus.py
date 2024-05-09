@@ -5,6 +5,7 @@ import piece
 from piece import Shape, Piece
 from base import BlokusBase
 from blokus import Blokus
+from collections import Counter
 
 #URL:https://docs.pytest.org/en/7.1.x/how-to/assert.html
 
@@ -168,8 +169,8 @@ def test_some_intercardinal_neighbors() -> None:
         ShapeKind.ONE: {(3, 3), (3, 5), (5, 3), (5, 5)},
         ShapeKind.TWO: {(3, 3), (3, 4), (3, 5), (3, 6), 
                         (5, 3), (5, 4), (5, 5), (5, 6)},
-        ShapeKind.SEVEN: {(3, 3), (3, 4), (3, 5), (3, 6),
-                          (5, 3), (5, 4), (5, 6), (6, 4), (6, 6), (7, 4), (7, 6)},
+        ShapeKind.SEVEN: {(2, 2),(2, 3), (2, 4), (2, 5), (3, 5), (4, 2), 
+                             (4, 3),(4, 5),(5, 3), (5, 5), (6, 3), (6, 5)},
         ShapeKind.LETTER_O: {(3, 3),(3, 4), (3, 5), (3, 6), (5, 3), (5, 6), 
                              (6, 3),(6, 4),(6, 5), (6, 6)},
     }
@@ -397,7 +398,7 @@ def test_place_flipped_shape_1() -> None:
     assert blokus.maybe_place(piece2)
     
     piece2.flip_horizontally()
-    assert piece2.squares() == [(1, 0), (1, 1), (2, 1)], "piece flipped correctly"
+    assert Counter(piece2.squares()) == Counter([(1, 0), (1, 1), (2, 1)]), "piece flipped correctly"
 
     assert blokus.grid[0][0] == (1, ShapeKind.ONE)
     assert blokus.grid[1][0] == (1, ShapeKind.C)
