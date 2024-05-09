@@ -427,7 +427,7 @@ def test_rotated_shape_1() -> None:
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))
-    assert blokus.maybe_place(piece1)
+    assert blokus.maybe_place(piece2)
 
     piece2.rotate_right()
     assert piece2.squares() == [(1, 1), (2, 1)], "rotated right correctly"
