@@ -591,7 +591,7 @@ def test_prevent_own_edges_2() -> None:
     assert blokus.curr_player == 1
     curr_piece_12 = Piece(blokus.shapes[ShapeKind.ONE])
     curr_piece_12.set_anchor((4, 6)), 
-    assert blokus.maybe_place(curr_piece_12),"1edge sharing with other player's piece, placed"
+    assert blokus.maybe_place(curr_piece_12),"edge sharing with other player's piece, placed"
 
     #Player 2 Verifies
     assert blokus.curr_player == 2
