@@ -177,6 +177,17 @@ class Blokus(BlokusBase):
         """
         played = self._played_shapes[player]
         return [kind for kind in self.shapes.keys() if kind not in played]
+    
+    def played_shapes(self, player: int) -> list[ShapeKind]:
+        """
+        Compute the remaining shapes that aren't played
+
+        Inputs:
+            player: the player to check
+        
+        Return [list[ShapeKind]]: the list of shapes that are not played.
+        """
+        return list(self._played_shapes[player])
 
 
     def any_wall_collisions(self, piece: Piece) -> bool:
