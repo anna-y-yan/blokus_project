@@ -64,8 +64,9 @@ def _main(screen: Any) -> None:
             pending_shapekind, pending_piece, player = tui.get_pending_piece(c)
             screen.clear()
 
-        #elif c in FLIPS_ROT:
-            #function to flip or rotate piece
+        elif c in FLIPS_ROT:
+            pending_piece = tui.flip_rotate(pending_piece, c)
+            screen.clear()
 
         elif c in ARROW_KEYS:
             if pending_piece == None:
@@ -84,6 +85,8 @@ def _main(screen: Any) -> None:
             else:
                 #if the piece wasn't successfully placed, no change to board
                 screen.clear()
+        else:
+            screen.clear()
 
 class TUI:
     """
@@ -284,6 +287,28 @@ class TUI:
             return False
         blokus.maybe_place(pending_piece)
         return True
+
+    def flip_rotate(self, pending_piece: Piece, c: int) -> Piece:
+        """
+        Returns: True if piece was flipped or rotated, False otherwise
+        """
+        blokus = self.blokus
+        if pending_piece is None:
+            return pending_piece
+        if c == ord("r"):
+            pending_piece.rotate_right()
+            if blokus.any_wall_collisions(pending_piece):
+                pending_piece.rotate_left()
+        elif c == ord("e"):
+            pending_piece.rotate_left()
+            if blokus.any_wall_collisions(pending_piece):
+                pending_piece.rotate_right()
+        elif c == SPACE:
+            pending_piece.flip_horizontally()
+            if blokus.any_wall_collisions(pending_piece):
+                pending_piece.flip_horizontally()
+        return pending_piece
+
 
     def _print(self, string: str, color: int) -> None:
         """
