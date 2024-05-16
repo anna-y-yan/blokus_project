@@ -202,8 +202,11 @@ class TUI:
                 #if already played, will print in black
                 else:
                     self._print(kind.value + " ", 4)
-            score = blokus.get_score(player)
-            self._print("       " + score)
+            
+            self._print("      score: ", 0)
+            self._print(str(blokus.get_score(player)), player)
+            if player in blokus.retired_players:
+                self._print("       RETIRED", 0)
             self._print("\n", 0)
 
     def print_current_player(self) -> None:
@@ -217,6 +220,11 @@ class TUI:
         blokus = self.blokus
         self._print("\nCurrent Player :", 0)
         self._print(f" {blokus.curr_player}", blokus.curr_player)
+
+        if blokus.game_over:
+            self._print("\n\nGame over! The winner is: ", 0)
+            for winner in blokus.winners:
+                self._print(f"Player {winner} ", winner)
 
     def get_pending_piece(self, c) -> tuple[Optional[ShapeKind], Optional[Piece], int]:
         """
