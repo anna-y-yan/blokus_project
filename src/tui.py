@@ -9,15 +9,25 @@ import curses
 from colorama import Fore, Style
 
 from fakes import BlokusStub, BlokusFake
+from blokus import Blokus
 from shape_definitions import ShapeKind
 from piece import Piece, Shape
 
 Point = tuple[int, int]
 
 ESC = 27
+SPACE = 32
 ENTER_KEYS = [10, 13]
 ARROW_KEYS = [curses.KEY_LEFT, curses.KEY_RIGHT, curses.KEY_UP, curses.KEY_DOWN]
 curses.set_escdelay(25)
+
+PIECES = ["1", "2", "3", "4", "5", "7", "A", "a", "C", "c", "F", "f", "S", "s",
+          "L", "l", "N", "n", "O", "o", "P", "p", "T", "t", "U", "u", "V", "v",
+          "W", "w", "X", "x", "Y", "y", "Z", "z"]
+
+PIECE_KEYS = {i : ord(i) for i in PIECES}
+
+FLIPS_ROT = [ord("r"), ord("e"), SPACE]
 
 def main() -> None:
     curses.wrapper(_main)
@@ -33,7 +43,11 @@ def _main(screen: Any) -> None:
     curses.init_pair(4, curses.COLOR_BLACK, curses.COLOR_BLACK)
 
     tui = TUI(screen)
-    pending_shapekind, pending_piece, player = tui.get_pending_piece()
+    
+    pending_shapekind = None
+    pending_piece = None
+    player = 1
+    #pending_shapekind, pending_piece, player = tui.get_pending_piece()
 
     while True:
         tui.print_board(pending_piece)
@@ -46,14 +60,26 @@ def _main(screen: Any) -> None:
             screen.getch()
             break  # Exit the while loop
 
-        elif c in ARROW_KEYS:
-            pending_piece = tui.move_piece(pending_piece, c)
+        if c in PIECE_KEYS.values():
+            pending_shapekind, pending_piece, player = tui.get_pending_piece(c)
             screen.clear()
 
+        #elif c in FLIPS_ROT:
+            #function to flip or rotate piece
+
+        elif c in ARROW_KEYS:
+            if pending_piece == None:
+                screen.clear()
+            else:
+                pending_piece = tui.move_piece(pending_piece, c)
+                screen.clear()
+
         elif c in ENTER_KEYS:
-            if tui.place_pending_piece(pending_piece):
-                #get pending piece of next player once one is placed down
-                pending_shapekind, pending_piece, player = tui.get_pending_piece()
+            if pending_piece == None:
+                screen.clear()
+            elif tui.place_pending_piece(pending_piece):
+                #clear pending piece for next player once this one is placed
+                pending_shapekind, pending_piece, player = tui.get_pending_piece(c)
                 screen.clear()
             else:
                 #if the piece wasn't successfully placed, no change to board
@@ -89,14 +115,14 @@ class TUI:
                 start_pos = {(0, 0), (0, board_size - 1),
                                         (board_size - 1, 0),
                                         (board_size - 1, board_size - 1)}
-            blokus = BlokusFake(num_players, board_size, start_pos)
+            blokus = Blokus(num_players, board_size, start_pos)
             self.blokus = blokus
         else:
             self._print("Usage: python3 src/tui.py BOARD_SIZE", 4)
 
         self.screen = screen
 
-    def print_board(self, pending_piece: Piece) -> None:
+    def print_board(self, pending_piece: Optional[Piece]) -> None:
         """
         Prints the board to the screen
 
@@ -120,7 +146,7 @@ class TUI:
                 v = grid[r][c]
                 #print start positions, current pending piece, empty squares
                 if v is None:
-                    if (r, c) in pending_piece.squares():
+                    if pending_piece is not None and (r, c) in pending_piece.squares():
                         self._print(" ▒ ", 0)
                     elif (r, c) in board_start_pos:
                         self._print(" ● ", 0)
@@ -130,7 +156,7 @@ class TUI:
                 #print played pieces
                 else:
                     player, _ = v
-                    if (r, c) in pending_piece.squares():
+                    if pending_piece is not None and (r, c) in pending_piece.squares():
                         self._print(" ▒ ", 0)
                     elif player == 1:
                         self._print(" █ ", player)
@@ -143,7 +169,7 @@ class TUI:
             else:
                 self._print("└" + ("───┴" * (ncols-1)) + "───┘\n", 0)
 
-    def print_player_pieces(self, pending_shapekind: ShapeKind,
+    def print_player_pieces(self, pending_shapekind: Optional[ShapeKind],
                             pending_player: int) -> None:
         """
         Prints each player's piece summary to the screen
@@ -181,25 +207,38 @@ class TUI:
         self._print("\nCurrent Player :", 0)
         self._print(f" {blokus.curr_player}", blokus.curr_player)
 
-    def get_pending_piece(self) -> tuple[ShapeKind, Piece, int]:
+    def get_pending_piece(self, c) -> tuple[Optional[ShapeKind], Optional[Piece], int]:
         """
         Selects and returns the pending piece for the current player
 
-        Inputs: None
+        Inputs: 
+            c [int]: the key pressed by player
 
         Returns:
             tuple[ShapeKind, Piece, int]: the pending piece's ShapeKind,
                                     the pending piece, and the current player
+            None if the piece is not available for the current character or 
+                if pending piece was just placed and no piece has been selected
         """
+        piece_char = chr(c)
         blokus = self.blokus
         player = blokus.curr_player
-        shape_kind = random.choice(blokus.remaining_shapes(player))
-        shape = blokus.shapes[shape_kind]
-        mid_point = blokus.size // 2
-        piece = Piece(shape)
-        piece.set_anchor((mid_point, mid_point))
-        return (shape_kind, piece, player)
 
+        if c in ENTER_KEYS:
+            return (None, None, player)
+        
+        for kind in ShapeKind:
+            if piece_char.capitalize() == kind.value:
+                #if the shape has already been played, pending piece is None
+                if kind not in blokus.remaining_shapes(player):
+                    return (None, None, player)
+                shape_kind = kind
+                shape = blokus.shapes[shape_kind]
+                mid_point = blokus.size // 2
+                piece = Piece(shape)
+                piece.set_anchor((mid_point, mid_point))
+                return (shape_kind, piece, player)
+        
     def move_piece(self, pending_piece: Piece, direction: Any) -> Piece:
         """
         Moves the pending piece around the board based on keyboard input 
