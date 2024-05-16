@@ -202,6 +202,8 @@ class TUI:
                 #if already played, will print in black
                 else:
                     self._print(kind.value + " ", 4)
+            score = blokus.get_score(player)
+            self._print("       " + score)
             self._print("\n", 0)
 
     def print_current_player(self) -> None:
