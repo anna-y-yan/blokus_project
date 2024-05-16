@@ -51,7 +51,7 @@ def _main(screen: Any) -> None:
 
     while True:
         tui.print_board(pending_piece)
-        tui.print_player_pieces(pending_shapekind, player)
+        tui.print_player_summary(pending_shapekind, player)
         tui.print_current_player()
 
         c = screen.getch()  # Get a single character
@@ -80,11 +80,17 @@ def _main(screen: Any) -> None:
                 screen.clear()
             elif tui.place_pending_piece(pending_piece):
                 #clear pending piece for next player once this one is placed
-                pending_shapekind, pending_piece, player = tui.get_pending_piece(c)
+                pending_shapekind = pending_piece = None
                 screen.clear()
             else:
                 #if the piece wasn't successfully placed, no change to board
                 screen.clear()
+        
+        elif c == ord("q"):
+            tui.retire()
+            pending_piece = pending_shapekind = None
+            screen.clear()
+
         else:
             screen.clear()
 
@@ -172,10 +178,10 @@ class TUI:
             else:
                 self._print("└" + ("───┴" * (ncols-1)) + "───┘\n", 0)
 
-    def print_player_pieces(self, pending_shapekind: Optional[ShapeKind],
+    def print_player_summary(self, pending_shapekind: Optional[ShapeKind],
                             pending_player: int) -> None:
         """
-        Prints each player's piece summary to the screen
+        Prints each player's piece, retirement, and score summary to the screen
 
         Inputs:
             pending_shapekind: the shapekind that is currently pending
@@ -227,8 +233,8 @@ class TUI:
         blokus = self.blokus
         player = blokus.curr_player
 
-        if c in ENTER_KEYS:
-            return (None, None, player)
+        #if c in ENTER_KEYS:
+            #return (None, None, player)
         
         for kind in ShapeKind:
             if piece_char.capitalize() == kind.value:
@@ -309,6 +315,9 @@ class TUI:
                 pending_piece.flip_horizontally()
         return pending_piece
 
+    def retire(self) -> None:
+        blokus = self.blokus
+        blokus.retire()
 
     def _print(self, string: str, color: int) -> None:
         """
