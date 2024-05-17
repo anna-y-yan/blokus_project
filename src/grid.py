@@ -6,6 +6,10 @@ from piece import Point
 from typing import Optional
 from shape_definitions import ShapeKind, definitions
 from piece import Point, Shape, Piece
+from blokus import Blokus
+
+import pytest
+from textwrap import dedent
 
 def grid_to_string(grid: Grid) -> str:
     """
@@ -21,7 +25,7 @@ def grid_to_string(grid: Grid) -> str:
 
     column_index = " " + " ".join(str(i) for i in range(size))
     lines.append(column_index)
-    column_border = " " + " " + "|" * (2 * size + 2)
+    column_border = "|" * (2 * size + 4)
     lines.append(column_border)
     
     for i, row in enumerate(grid):
@@ -36,6 +40,7 @@ def grid_to_string(grid: Grid) -> str:
                     line += f"{shape_char}"
                 else:
                     line += f"{shape_char}"
+
         line += "|" * 2
         lines.append(line)
     
@@ -65,3 +70,72 @@ def string_to_grid(s: str) -> Grid:
                 grid[i][j] = (player, shape_kind)
 
     return grid
+
+
+def test_grid_1() -> None:
+    """For an instance of one-player Blokus configuration, test
+    that grid_to_string function works"""
+
+    blokus = Blokus(1, 5, {(0, 0)})
+    assert blokus.curr_player == 1
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece2.set_anchor((1, 1))
+    assert blokus.maybe_place(piece2)
+
+    grid = blokus.grid
+    s = """
+    0 1 2 3 4             
+  ||||||||||||||        
+0 ||1         ||      
+1 ||  2 2     ||      
+2 ||          ||      
+3 ||          ||
+4 ||          ||      
+  ||||||||||||||
+  """
+    
+    assert dedent(s).strip() == grid_to_string(grid)
+    assert grid == string_to_grid(grid_to_string(grid))
+
+def test_grid_2() -> None:
+    """for an instance of one player blokus configuration, test that 
+    grid_to_string function works"""
+
+    blokus = Blokus(1, 10, {(0, 0)})
+    assert blokus.curr_player == 1
+    piece1 = Piece(blokus.shapes[ShapeKind.TWO])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.C])
+    piece2.set_anchor((1, 2))
+    assert blokus.maybe_place(piece2)
+
+    grid = blokus.grid
+    s = """
+        0 1 2 3 4 5 6 7 8 9
+      ||||||||||||||||||||||||
+    0 ||T T                 ||
+    1 ||    C C             ||
+    2 ||    C               ||
+    3 ||                    ||
+    4 ||                    ||
+    5 ||                    ||
+    6 ||                    ||
+    7 ||                    ||
+    8 ||                    ||
+    9 ||                    ||
+      ||||||||||||||||||||||||
+    """
+
+    assert dedent(s).strip() == grid_to_string(grid)
+    assert grid == string_to_grid(grid_to_string(grid))
+
+
+
+    
+
