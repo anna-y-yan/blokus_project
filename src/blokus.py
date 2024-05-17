@@ -15,6 +15,13 @@ class Blokus(BlokusBase):
     _num_players: int
     _size: int
     _start_positions: set[Point]
+    _grid: Grid
+    _retired_players: set[int]
+    _shapes: dict[ShapeKind, Shape]
+    _game_over: bool
+    _played_shapes: dict[int, ShapeKind]
+    _played_pieces: dict[int, Piece]
+    _curr_player: int
 
     def __init__(self, num_players: int, 
                  size: int, start_positions: set[tuple[int, int]]) -> None:
