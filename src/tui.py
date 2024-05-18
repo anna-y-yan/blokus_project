@@ -5,6 +5,7 @@ import sys
 from typing import Optional, Any
 import random
 import curses
+import click
 
 from colorama import Fore, Style
 
@@ -29,25 +30,54 @@ PIECE_KEYS = {i : ord(i) for i in PIECES}
 
 FLIPS_ROT = [ord("r"), ord("e"), SPACE]
 
-def main() -> None:
-    curses.wrapper(_main)
+@click.command("banner")
+@click.option("-n", "--num-players", default=2)
+@click.option("-s", "--size", default=14)
+@click.option("-p", "--start-position", nargs=2, multiple=True, default=[(4, 4), (9, 9)])
+@click.option("--game", type=click.Choice(["mono", "duo", "classic-2", "classic-3", "classic-4"]))
+def main(num_players, size, start_position, game) -> None:
+    if game == "mono":
+        num_players = 1
+        size = 11
+        start_positions = {(5, 5)}
+    elif game == "duo":
+        num_players = 2
+        size = 14
+        start_positions = {(4, 4), (9, 9)}
+    elif game in ["classic-2", "classic-3", "classic-4"]:
+        num_players = int(game[-1])
+        size = 20
+        start_positions = {(0, 0), (0, size - 1), (size - 1, 0),
+                          (size - 1, size - 1)}
+    else:
+        start_positions = set()
+        if isinstance(start_position, list):
+            start_positions = {i for i in start_position}
+        else:
+            for point in start_position:
+                start_positions.add(point)
+    blokus = Blokus(num_players=num_players, size=size, start_positions=start_positions)
+    
+    curses.wrapper(_main, blokus)
 
-def _main(screen: Any) -> None:
+
+def _main(screen: Any, blokus) -> None:
+
     curses.curs_set(0) #make cursor invisible
 
     # Color 0 is defined as WHITE on BLACK
     # player 1 will be color 1, player 2 color 2 ... etc.
     curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
     curses.init_pair(2, curses.COLOR_YELLOW, curses.COLOR_BLACK)
-    curses.init_pair(3, curses.COLOR_BLUE, curses.COLOR_BLACK)
-    curses.init_pair(4, curses.COLOR_BLACK, curses.COLOR_BLACK)
-
-    tui = TUI(screen)
+    curses.init_pair(3, curses.COLOR_GREEN, curses.COLOR_BLACK)
+    curses.init_pair(4, curses.COLOR_CYAN, curses.COLOR_BLACK)
+    curses.init_pair(5, curses.COLOR_BLACK, curses.COLOR_BLACK)
+    
+    tui = TUI(screen, blokus)
     
     pending_shapekind = None
     pending_piece = None
     player = 1
-    #pending_shapekind, pending_piece, player = tui.get_pending_piece()
 
     while True:
         tui.print_board(pending_piece)
@@ -101,7 +131,7 @@ class TUI:
     
     screen: Any
 
-    def __init__(self, screen: Any):
+    def __init__(self, screen: Any, blokus):
         """
         Constructor for TUI class
 
@@ -109,25 +139,26 @@ class TUI:
 
         Creates TUI object with screen attribute
         """
-        if len(sys.argv) == 2:
-            if sys.argv[1] == "duo":
-                num_players = 2
-                board_size = 14
-                start_pos: set[Point] = {(4, 4), (9, 9)}
-            elif sys.argv[1] == "mono":
-                num_players = 1
-                board_size = 11
-                start_pos = {(5, 5)}
-            else:
-                num_players = 2
-                board_size = int(sys.argv[1])
-                start_pos = {(0, 0), (0, board_size - 1),
-                                        (board_size - 1, 0),
-                                        (board_size - 1, board_size - 1)}
-            blokus = Blokus(num_players, board_size, start_pos)
-            self.blokus = blokus
-        else:
-            self._print("Usage: python3 src/tui.py BOARD_SIZE", 4)
+        #if len(sys.argv) == 2:
+            #if sys.argv[1] == "duo":
+                #num_players = 2
+                #board_size = 14
+                #start_pos: set[Point] = {(4, 4), (9, 9)}
+            #elif sys.argv[1] == "mono":
+                #num_players = 1
+                #board_size = 11
+                #start_pos = {(5, 5)}
+            #else:
+                #num_players = 2
+                #board_size = int(sys.argv[1])
+                #start_pos = {(0, 0), (0, board_size - 1),
+                                        #(board_size - 1, 0),
+                                        #(board_size - 1, board_size - 1)}
+            #blokus = Blokus(num_players, board_size, start_pos)
+
+        self.blokus = blokus
+        #else:
+            #self._print("Usage: python3 src/tui.py BOARD_SIZE", 4)
 
         self.screen = screen
 
@@ -167,10 +198,10 @@ class TUI:
                     player, _ = v
                     if pending_piece is not None and (r, c) in pending_piece.squares():
                         self._print(" ▒ ", 0)
-                    elif player == 1:
+                    elif player in {1, 2, 3, 4}:
                         self._print(" █ ", player)
-                    elif player == 2:
-                        self._print(" █ ", player)
+                    #elif player == 2:
+                        #self._print(" █ ", player)
                 self._print("|", 0)
             self._print("\n", 0)
             if r < nrows - 1:
@@ -201,7 +232,7 @@ class TUI:
                         self._print(kind.value + " ", player)
                 #if already played, will print in black
                 else:
-                    self._print(kind.value + " ", 4)
+                    self._print(kind.value + " ", 5)
             
             self._print("      score: ", 0)
             self._print(str(blokus.get_score(player)), player)
