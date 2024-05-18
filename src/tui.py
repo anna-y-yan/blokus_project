@@ -22,9 +22,8 @@ ENTER_KEYS = [10, 13]
 ARROW_KEYS = [curses.KEY_LEFT, curses.KEY_RIGHT, curses.KEY_UP, curses.KEY_DOWN]
 curses.set_escdelay(25)
 
-PIECES = ["1", "2", "3", "4", "5", "7", "A", "a", "C", "c", "F", "f", "S", "s",
-          "L", "l", "N", "n", "O", "o", "P", "p", "T", "t", "U", "u", "V", "v",
-          "W", "w", "X", "x", "Y", "y", "Z", "z"]
+PIECES = ["1", "2", "3", "4", "5", "7", "a", "c", "f", "s", "l", "n", "o", "p", 
+          "t", "u", "v", "w", "x", "y", "z"]
 
 PIECE_KEYS = {i : ord(i) for i in PIECES}
 
@@ -139,27 +138,7 @@ class TUI:
 
         Creates TUI object with screen attribute
         """
-        #if len(sys.argv) == 2:
-            #if sys.argv[1] == "duo":
-                #num_players = 2
-                #board_size = 14
-                #start_pos: set[Point] = {(4, 4), (9, 9)}
-            #elif sys.argv[1] == "mono":
-                #num_players = 1
-                #board_size = 11
-                #start_pos = {(5, 5)}
-            #else:
-                #num_players = 2
-                #board_size = int(sys.argv[1])
-                #start_pos = {(0, 0), (0, board_size - 1),
-                                        #(board_size - 1, 0),
-                                        #(board_size - 1, board_size - 1)}
-            #blokus = Blokus(num_players, board_size, start_pos)
-
         self.blokus = blokus
-        #else:
-            #self._print("Usage: python3 src/tui.py BOARD_SIZE", 4)
-
         self.screen = screen
 
     def print_board(self, pending_piece: Optional[Piece]) -> None:
@@ -200,8 +179,6 @@ class TUI:
                         self._print(" ▒ ", 0)
                     elif player in {1, 2, 3, 4}:
                         self._print(" █ ", player)
-                    #elif player == 2:
-                        #self._print(" █ ", player)
                 self._print("|", 0)
             self._print("\n", 0)
             if r < nrows - 1:
@@ -273,9 +250,6 @@ class TUI:
         piece_char = chr(c)
         blokus = self.blokus
         player = blokus.curr_player
-
-        #if c in ENTER_KEYS:
-            #return (None, None, player)
         
         for kind in ShapeKind:
             if piece_char.capitalize() == kind.value:
