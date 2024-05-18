@@ -2,7 +2,6 @@
 Convert Grid values to and from strings
 """
 from base import BlokusBase, Grid
-from piece import Point
 from typing import Optional
 from shape_definitions import ShapeKind, definitions
 from piece import Point, Shape, Piece
@@ -23,13 +22,13 @@ def grid_to_string(grid: Grid) -> str:
     size = len(grid)
     lines = []
 
-    column_index = " " + " ".join(str(i) for i in range(size))
+    column_index = (" " * 4).join(str(i % 10) for i in range(size))
     lines.append(column_index)
-    column_border = "|" * (2 * size + 4)
+    column_border = (" " * 2) + "|" * (2 * size + 4)
     lines.append(column_border)
     
     for i, row in enumerate(grid):
-        line = f"{i}" + "|" * 2
+        line = f"{i % 10}" + "|" * 2
         for cell in row:
             if cell is None:
                 line += " "
@@ -38,11 +37,11 @@ def grid_to_string(grid: Grid) -> str:
                 shape_char = shape.value
                 if player == 1:
                     line += f"{shape_char}"
-                else:
-                    line += f"{shape_char}"
+                elif player == 2:
+                    line += " " + f"{shape_char}"
 
         line += "|" * 2
-        lines.append(line)
+        lines.append(line) 
     
     lines.append(column_border)
     return "\n".join(lines)
@@ -97,7 +96,6 @@ def test_grid_1() -> None:
 4 ||          ||      
   ||||||||||||||
   """
-    
     assert dedent(s).strip() == grid_to_string(grid)
     assert grid == string_to_grid(grid_to_string(grid))
 
@@ -135,7 +133,147 @@ def test_grid_2() -> None:
     assert dedent(s).strip() == grid_to_string(grid)
     assert grid == string_to_grid(grid_to_string(grid))
 
+def test_grid_3() -> None:
+    """for an instance of one player blokus configuration, test that 
+    grid_to_string function works"""
+
+    blokus = Blokus(1, 14, {(0, 0)})
+    assert blokus.curr_player == 1
+    piece1 = Piece(blokus.shapes[ShapeKind.FOUR])
+    piece1.set_anchor((0, 1))
+    assert blokus.maybe_place(piece1)
+
+    piece2 = Piece(blokus.shapes[ShapeKind.LETTER_O])
+    piece2.set_anchor((1, 4))
+    assert blokus.maybe_place(piece2)
+
+    grid = blokus.grid
+    s = """
+        0 1 2 3 4 5 6 7 8 9 0 1 2 3
+      ||||||||||||||||||||||||||||||||
+    0 ||F F F F                     ||
+    1 ||        O O                 ||
+    2 ||        O O                 ||
+    3 ||                            ||
+    4 ||                            ||
+    5 ||                            ||
+    6 ||                            ||
+    7 ||                            ||
+    8 ||                            ||
+    9 ||                            ||
+    0 ||                            ||
+    1 ||                            ||
+    2 ||                            ||
+    3 ||                            ||
+      ||||||||||||||||||||||||||||||||
+    """
+
+    assert dedent(s).strip() == grid_to_string(grid)
+    assert grid == string_to_grid(grid_to_string(grid))
 
 
-    
+def test_grid_4() -> None:
+    """for an instance of a two-player blokus configuration, test 
+    that grid_to_string functions work"""
+
+    blokus = Blokus(2, 10, {(0, 0), (9, 9)})
+    assert blokus.num_players == 2
+
+    assert blokus.curr_player == 1
+    piece1 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece1.set_anchor((0, 0))
+    assert blokus.maybe_place(piece1)
+
+    assert blokus.curr_player == 2
+    piece2 = Piece(blokus.shapes[ShapeKind.ONE])
+    piece2.set_anchor((9, 9))
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.curr_player == 1
+    piece12 = Piece(blokus.shapes[ShapeKind.C])
+    piece12.set_anchor((1, 1))
+    assert blokus.maybe_place(piece12)
+
+    assert blokus.curr_player == 2
+    piece21 = Piece(blokus.shapes[ShapeKind.SEVEN])
+    piece21.set_anchor((7, 8))
+    assert blokus.maybe_place(piece21)
+
+    grid = blokus.grid
+    s = """
+        0 1 2 3 4 5 6 7 8 9 
+      ||||||||||||||||||||||||
+    0 ||1                   ||
+    1 ||  C C               ||
+    2 ||  C                 ||
+    3 ||                    ||
+    4 ||                    ||
+    5 ||                    ||
+    6 ||               7 7  ||
+    7 ||                 7  ||
+    8 ||                 7  ||
+    9 ||                   1||
+      ||||||||||||||||||||||||
+    """
+
+    assert dedent(s).strip() == grid_to_string(grid)
+    assert grid == string_to_grid(grid_to_string(grid))
+
+
+def test_grid_5() -> None:
+    """for an instance of two-player blokus configuration, test that
+    grid_to_string functions work"""
+
+    blokus = Blokus(2, 20, {(0, 0), (0, 19)})
+    assert blokus.num_players == 2
+
+    assert blokus.curr_player == 1
+    piece1 = Piece(blokus.shapes[ShapeKind.SEVEN])
+    piece1.set_anchor((0, 1))
+    assert blokus.maybe_place(piece1)
+
+    assert blokus.curr == 2
+    piece2 = Piece(blokus.shapes[ShapeKind.LETTER_O])
+    piece2.set_anchor((0, 18))
+    assert blokus.maybe_place(piece2)
+
+    assert blokus.curr_player == 1
+    piece12 = Piece(blokus.shapes[ShapeKind.A])
+    piece12.set_anchor((4, 2))
+    assert blokus.maybe_place(piece12)
+
+    assert blokus.curr == 2
+    piece21 = Piece(blokus.shapes[ShapeKind.T])
+    piece21.set_anchor((3, 16))
+    assert blokus.maybe_place(piece21)
+
+    grid = blokus.grid
+    s = """
+        0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9    
+      ||||||||||||||||||||||||||||||||||||||||||||
+    0 ||7 7                                  O O||
+    1 ||  7                                  O O||
+    2 ||  7                            T T T    ||
+    3 ||    A                            T      ||
+    4 ||  A A A                                 ||
+    5 ||                                        ||
+    6 ||                                        ||
+    7 ||                                        ||
+    8 ||                                        ||
+    9 ||                                        ||
+    0 ||                                        ||
+    1 ||                                        ||
+    2 ||                                        ||
+    3 ||                                        ||
+    4 ||                                        ||
+    5 ||                                        ||
+    6 ||                                        ||
+    7 ||                                        ||
+    8 ||                                        ||
+    9 ||                                        ||
+      ||||||||||||||||||||||||||||||||||||||||||||
+    """
+
+    assert dedent(s).strip() == grid_to_string(grid)
+    assert grid == string_to_grid(grid_to_string(grid))
 
