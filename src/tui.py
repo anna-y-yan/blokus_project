@@ -1,18 +1,13 @@
 """
 TUI for Blokus
 """
-import sys
 from typing import Optional, Any
-import random
 import curses
 import click
 
-from colorama import Fore, Style
-
-from fakes import BlokusStub, BlokusFake
 from blokus import Blokus
 from shape_definitions import ShapeKind
-from piece import Piece, Shape
+from piece import Piece
 
 Point = tuple[int, int]
 
@@ -22,7 +17,7 @@ ENTER_KEYS = [10, 13]
 ARROW_KEYS = [curses.KEY_LEFT, curses.KEY_RIGHT, curses.KEY_UP, curses.KEY_DOWN]
 curses.set_escdelay(25)
 
-PIECES = ["1", "2", "3", "4", "5", "7", "a", "c", "f", "s", "l", "n", "o", "p", 
+PIECES = ["1", "2", "3", "4", "5", "7", "a", "c", "f", "s", "l", "n", "o", "p",
           "t", "u", "v", "w", "x", "y", "z"]
 
 PIECE_KEYS = {i : ord(i) for i in PIECES}
@@ -32,9 +27,23 @@ FLIPS_ROT = [ord("r"), ord("e"), SPACE]
 @click.command("banner")
 @click.option("-n", "--num-players", default=2)
 @click.option("-s", "--size", default=14)
-@click.option("-p", "--start-position", nargs=2, multiple=True, default=[(4, 4), (9, 9)])
-@click.option("--game", type=click.Choice(["mono", "duo", "classic-2", "classic-3", "classic-4"]))
-def main(num_players, size, start_position, game) -> None:
+@click.option("-p", "--start-position", nargs=2, multiple=True,
+              default=[(4, 4), (9, 9)])
+@click.option("--game", type=click.Choice(["mono", "duo", "classic-2",
+                                           "classic-3", "classic-4"]))
+def main(num_players: int, size: int, start_position: list[Point], game: str) -> None:
+    """
+    A curses.wrapper function that restores original terminal settings when
+        the game is exited and handles command line parameters using click.
+
+    Inputs:
+        num_players [int]: the number of players playing
+        size [int]: the size n of the n x n board
+        start_position [list[Point]]: the list of start positions
+        game [str]: the game mode
+    
+    Returns: None
+    """
     if game == "mono":
         num_players = 1
         size = 11
@@ -50,17 +59,18 @@ def main(num_players, size, start_position, game) -> None:
                           (size - 1, size - 1)}
     else:
         start_positions = set()
-        if isinstance(start_position, list):
-            start_positions = {i for i in start_position}
-        else:
-            for point in start_position:
-                start_positions.add(point)
-    blokus = Blokus(num_players=num_players, size=size, start_positions=start_positions)
-    
+        for point in start_position:
+            start_positions.add(point)
+    blokus = Blokus(num_players=num_players, size=size,
+                    start_positions=start_positions)
+
     curses.wrapper(_main, blokus)
 
 
-def _main(screen: Any, blokus) -> None:
+def _main(screen: Any, blokus: Blokus) -> None:
+    """
+    Draws the game board and updates the board based on players' moves.
+    """
 
     curses.curs_set(0) #make cursor invisible
 
@@ -71,9 +81,9 @@ def _main(screen: Any, blokus) -> None:
     curses.init_pair(3, curses.COLOR_GREEN, curses.COLOR_BLACK)
     curses.init_pair(4, curses.COLOR_CYAN, curses.COLOR_BLACK)
     curses.init_pair(5, curses.COLOR_BLACK, curses.COLOR_BLACK)
-    
+
     tui = TUI(screen, blokus)
-    
+
     pending_shapekind = None
     pending_piece = None
     player = 1
@@ -98,25 +108,28 @@ def _main(screen: Any, blokus) -> None:
             screen.clear()
 
         elif c in ARROW_KEYS:
-            if pending_piece == None:
+            if pending_piece is None:
                 screen.clear()
             else:
+                assert pending_piece is not None
                 pending_piece = tui.move_piece(pending_piece, c)
                 screen.clear()
 
         elif c in ENTER_KEYS:
-            if pending_piece == None:
+            if pending_piece is None:
                 screen.clear()
-            elif tui.place_pending_piece(pending_piece):
+            elif (pending_piece is not None and
+                  tui.place_pending_piece(pending_piece)):
                 #clear pending piece for next player once this one is placed
                 pending_shapekind = pending_piece = None
                 screen.clear()
             else:
                 #if the piece wasn't successfully placed, no change to board
                 screen.clear()
-        
+
         elif c == ord("q"):
-            tui.retire()
+            tui.blokus.retire()
+            #tui.retire()
             pending_piece = pending_shapekind = None
             screen.clear()
 
@@ -127,14 +140,17 @@ class TUI:
     """
     Class for TUI of blokus game.
     """
-    
-    screen: Any
 
-    def __init__(self, screen: Any, blokus):
+    screen: Any
+    blokus: Blokus
+
+    def __init__(self, screen: Any, blokus: Blokus):
         """
         Constructor for TUI class
 
-        Inputs: screen[Any]
+        Inputs:
+            screen[Any]
+            blokus [Blokus]: the Blokus game being played
 
         Creates TUI object with screen attribute
         """
@@ -175,7 +191,8 @@ class TUI:
                 #print played pieces
                 else:
                     player, _ = v
-                    if pending_piece is not None and (r, c) in pending_piece.squares():
+                    if (pending_piece is not None and
+                        (r, c) in pending_piece.squares()):
                         self._print(" ▒ ", 0)
                     elif player in {1, 2, 3, 4}:
                         self._print(" █ ", player)
@@ -210,7 +227,7 @@ class TUI:
                 #if already played, will print in black
                 else:
                     self._print(kind.value + " ", 5)
-            
+
             self._print("      score: ", 0)
             self._print(str(blokus.get_score(player)), player)
             if player in blokus.retired_players:
@@ -231,10 +248,11 @@ class TUI:
 
         if blokus.game_over:
             self._print("\n\nGame over! The winner is: ", 0)
+            assert blokus.winners is not None
             for winner in blokus.winners:
                 self._print(f"Player {winner} ", winner)
 
-    def get_pending_piece(self, c) -> tuple[Optional[ShapeKind], Optional[Piece], int]:
+    def get_pending_piece(self, c: int) -> tuple[Optional[ShapeKind], Optional[Piece], int]:
         """
         Selects and returns the pending piece for the current player
 
@@ -250,7 +268,7 @@ class TUI:
         piece_char = chr(c)
         blokus = self.blokus
         player = blokus.curr_player
-        
+
         for kind in ShapeKind:
             if piece_char.capitalize() == kind.value:
                 #if the shape has already been played, pending piece is None
@@ -262,7 +280,8 @@ class TUI:
                 piece = Piece(shape)
                 piece.set_anchor((mid_point, mid_point))
                 return (shape_kind, piece, player)
-        
+        return (shape_kind, piece, player)
+
     def move_piece(self, pending_piece: Piece, direction: Any) -> Piece:
         """
         Moves the pending piece around the board based on keyboard input 
@@ -302,15 +321,20 @@ class TUI:
         Returns: True if piece was placed, False otherwise
         """
         blokus = self.blokus
-
         #if pending piece collides with another piece
         if not blokus.legal_to_place(pending_piece):
             return False
         blokus.maybe_place(pending_piece)
         return True
 
-    def flip_rotate(self, pending_piece: Piece, c: int) -> Piece:
+    def flip_rotate(self, pending_piece: Optional[Piece], c: int) -> Optional[Piece]:
         """
+        Flips or rotates a player's current pending_piece.
+
+        Inputs:
+            pending_piece [Optional[Piece]]: current player's pending piece
+            c [int]: the key pressed to signal rotation
+
         Returns: True if piece was flipped or rotated, False otherwise
         """
         blokus = self.blokus
@@ -331,6 +355,13 @@ class TUI:
         return pending_piece
 
     def retire(self) -> None:
+        """
+        Allows current player to retire. 
+
+        Inputs: None
+
+        Returns: None
+        """
         blokus = self.blokus
         blokus.retire()
 
