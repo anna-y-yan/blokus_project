@@ -19,8 +19,8 @@ class Blokus(BlokusBase):
     _retired_players: set[int]
     _shapes: dict[ShapeKind, Shape]
     _game_over: bool
-    _played_shapes: dict[int, ShapeKind]
-    _played_pieces: dict[int, Piece]
+    _played_shapes: dict[int, set[ShapeKind]]
+    _played_pieces: dict[int, set[Piece]]
     _curr_player: int
 
     def __init__(self, num_players: int, 
@@ -148,7 +148,7 @@ class Blokus(BlokusBase):
             if len(self.remaining_shapes(player)) == 0:
                 players_with_none += 1
         if players_with_none == self.num_players:
-            self.game_over = True
+            self._game_over = True
             return self._game_over
 
         #if only players with remaining shapes have retired
@@ -272,7 +272,8 @@ class Blokus(BlokusBase):
         """
         Determine whether the piece covers one of the start positions.
         """
-        anchor_x, anchor_y = piece.anchor
+        if piece.anchor is not None:
+            anchor_x, anchor_y = piece.anchor
         for dx, dy in piece.shape.squares:
             grid_x = anchor_x + dx
             grid_y = anchor_y + dy
@@ -396,7 +397,7 @@ class Blokus(BlokusBase):
         self._curr_player = (self._curr_player % self._num_players) + 1
         while self._curr_player in self.retired_players:
             if self._curr_player == starting_player:
-                self.game_over = True
+                self._game_over = True
                 break
             self._curr_player = (self._curr_player % self._num_players) + 1
 
@@ -452,7 +453,7 @@ class Blokus(BlokusBase):
                     for row in range(self.size):
                         for col in range(self.size):
                             temp_piece = Piece(shape)  
-                            Piece.set_anchor(temp_piece, Point([row, col]))
+                            temp_piece.set_anchor((row, col))
 
                             if flip == 1:
                                 temp_piece.flip_horizontally()
