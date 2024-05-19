@@ -20,6 +20,7 @@ the type annotations for the init function. It's in blokus.py, from line 18 to
 ###GUI
 
 ###TUI
+This component received two S scores in Milestone 2
 
 ###Bot
 
