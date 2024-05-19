@@ -386,7 +386,7 @@ def test_start_positions_2() -> None:
     place_piece_helper(blokus, 2, ShapeKind.ONE, (3, 2))
 
 def place_piece_helper(blokus: "Blokus", player: int,
-                        shape: Shape, anchor: tuple[int, int]) -> None:
+                        shape: ShapeKind, anchor: tuple[int, int]) -> None:
     """
     Places a piece
     Inputs:
@@ -624,7 +624,7 @@ def test_prevent_own_edges_2() -> None:
     #Player 1 Verifies
     assert blokus.curr_player == 1
     curr_piece_12 = Piece(blokus.shapes[ShapeKind.ONE])
-    curr_piece_12.set_anchor((4, 6)), 
+    curr_piece_12.set_anchor((4, 6))
     assert blokus.maybe_place(curr_piece_12),"edge sharing with other's piece"
 
     #Player 2 Verifies
@@ -733,7 +733,7 @@ def play_all_pieces_helper(blokus: "Blokus") -> bool:
 
     Returns [bool]: True if all the pieces are played, False otherwise
     """
-    played_shapes: set[Shape] = set()
+    played_shapes: set[ShapeKind] = set()
     moves = blokus.available_moves()
     
     while moves:
@@ -788,8 +788,9 @@ def test_21_points() -> None:
     blokus = Blokus(1, 14, {(0, 0)})
     assert not blokus.game_over
 
+    played_shapes = list(blokus._played_shapes[1])
     if play_all_pieces_helper(blokus): 
-        assert blokus._played_shapes[1][20] == ShapeKind.ONE, "last piece is ONE"
+        assert played_shapes[20] == ShapeKind.ONE, "last piece is ONE"
         assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
         assert blokus.get_score(1) == 21, "21 points for placing all the pieces"
         assert blokus.game_over, "the game is over"
