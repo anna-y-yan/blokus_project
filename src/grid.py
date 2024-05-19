@@ -1,7 +1,7 @@
 """
 Convert Grid values to and from strings
 """
-from base import BlokusBase, Grid
+from base import BlokusBase
 from typing import Optional
 from shape_definitions import ShapeKind, definitions
 from piece import Point, Shape, Piece
@@ -9,6 +9,9 @@ from blokus import Blokus
 
 import pytest
 from textwrap import dedent
+
+Cell = Optional[tuple[int, ShapeKind]]
+Grid = list[list[Cell]]
 
 def grid_to_string(grid: Grid) -> str:
     """
@@ -53,7 +56,7 @@ def string_to_grid(s: str) -> Grid:
     
     lines = list(map(lambda n: n.strip(), s.split("\n")))
     size = len(lines) - 3
-    grid = [[None] * size for _ in range(size)]
+    grid: Grid = [[None] * size for _ in range(size)]
     new_line = lines[2:-1]
 
     for i, row in enumerate(new_line):

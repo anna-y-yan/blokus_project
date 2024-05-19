@@ -161,7 +161,7 @@ class Blokus(BlokusBase):
             self._game_over = True
             return self._game_over
 
-        return False
+        return self._game_over
 
 
     @property
