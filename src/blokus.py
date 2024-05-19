@@ -144,12 +144,25 @@ class Blokus(BlokusBase):
 
         #if all players have no remaining shapes
         players_with_none = 0
-        for player in range(1, self.num_players):
+        for player in range(1, self.num_players + 1):
             if len(self.remaining_shapes(player)) == 0:
                 players_with_none += 1
         if players_with_none == self.num_players:
             self.game_over = True
-        return self._game_over
+            return self._game_over
+
+        #if only players with remaining shapes have retired
+        active_players_with_pieces = any(
+        len(self.remaining_shapes(player)) > 0 
+        for player in range(1, self.num_players + 1)
+        if player not in self._retired_players)
+
+        if not active_players_with_pieces:
+            self._game_over = True
+            return self._game_over
+
+        return False
+
 
     @property
     def winners(self) -> Optional[list[int]]:
