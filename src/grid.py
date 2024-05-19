@@ -52,7 +52,14 @@ def grid_to_string(grid: Grid) -> str:
 
 
 def string_to_grid(s: str) -> Grid:
-    """Convert a string representation to a grid"""
+    """
+    Convert a string representation to a grid
+
+    Inputs:
+        s [str]: the given string representation of a grid
+    
+    Returns [Grid]: the converted grid
+    """
     
     lines = list(map(lambda n: n.strip(), s.split("\n")))
     size = len(lines) - 3
