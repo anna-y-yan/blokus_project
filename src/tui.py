@@ -78,8 +78,8 @@ def _main(screen: Any, blokus: Blokus) -> None:
     # player 1 will be color 1, player 2 color 2 ... etc.
     curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
     curses.init_pair(2, curses.COLOR_YELLOW, curses.COLOR_BLACK)
-    curses.init_pair(3, curses.COLOR_GREEN, curses.COLOR_BLACK)
-    curses.init_pair(4, curses.COLOR_CYAN, curses.COLOR_BLACK)
+    curses.init_pair(3, curses.COLOR_CYAN, curses.COLOR_BLACK)
+    curses.init_pair(4, curses.COLOR_GREEN, curses.COLOR_BLACK)
     curses.init_pair(5, curses.COLOR_BLACK, curses.COLOR_BLACK)
 
     tui = TUI(screen, blokus)
@@ -129,7 +129,6 @@ def _main(screen: Any, blokus: Blokus) -> None:
 
         elif c == ord("q"):
             tui.blokus.retire()
-            #tui.retire()
             pending_piece = pending_shapekind = None
             screen.clear()
 
@@ -353,17 +352,6 @@ class TUI:
             if blokus.any_wall_collisions(pending_piece):
                 pending_piece.flip_horizontally()
         return pending_piece
-
-    def retire(self) -> None:
-        """
-        Allows current player to retire. 
-
-        Inputs: None
-
-        Returns: None
-        """
-        blokus = self.blokus
-        blokus.retire()
 
     def _print(self, string: str, color: int) -> None:
         """
