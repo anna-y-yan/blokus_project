@@ -23,7 +23,7 @@ def grid_to_string(grid: Grid) -> str:
     Returns [str]: the string representation
     """
     size = len(grid)
-    lines = []
+    lines: list[str] = []
 
     column_index = (" " * 4) + (" ").join(str(i % 10) for i in range(size))
     lines.append(column_index)
@@ -61,7 +61,7 @@ def string_to_grid(s: str) -> Grid:
     Returns [Grid]: the converted grid
     """
     
-    lines = list(map(lambda n: n.strip(), s.split("\n")))
+    lines: list[str] = list(map(lambda n: n.strip(), s.split("\n")))
     size = len(lines) - 3
     grid: Grid = [[None] * size for _ in range(size)]
     new_line = lines[2:-1]
