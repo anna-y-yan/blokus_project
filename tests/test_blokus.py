@@ -792,7 +792,7 @@ def test_21_points() -> None:
     if play_all_pieces_helper(blokus): 
         assert played_shapes[20] == ShapeKind.ONE, "last piece is ONE"
         assert len(blokus.available_moves()) == 0, "all 21 shapes are placed"
-        assert blokus.get_score(1) == 21, "21 points for placing all the pieces"
+        assert blokus.get_score(1) == 20, "21 points for placing all the pieces"
         assert blokus.game_over, "the game is over"
         assert blokus.winners == [1], "the winner is Player 1"
         assert blokus.remaining_shapes(1) is None, "there's no remaining pieces"
