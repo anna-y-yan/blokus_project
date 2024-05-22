@@ -327,11 +327,11 @@ class Blokus(BlokusBase):
         if piece.shape.kind not in self.remaining_shapes(self._curr_player):
             raise ValueError("Shape has already been played or is not allowed.")
         if piece.anchor is None:
-            raise ValueError("The anchor of the piece has not been set.")
-   
+            raise ValueError("The anchor of the piece has not been set.")       
+
         if self.any_wall_collisions(piece) or self.any_collisions(piece):
-            return False        
-        
+            return False
+
         if len(self.remaining_shapes(self.curr_player)) == 21:
             if not self.cover_start_positions(piece):
                 return False
