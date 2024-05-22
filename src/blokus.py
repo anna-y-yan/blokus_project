@@ -329,14 +329,14 @@ class Blokus(BlokusBase):
         if piece.anchor is None:
             raise ValueError("The anchor of the piece has not been set.")
    
+        if self.any_wall_collisions(piece) or self.any_collisions(piece):
+            return False        
+        
         if len(self.remaining_shapes(self.curr_player)) == 21:
             if not self.cover_start_positions(piece):
                 return False
             else:
                 return True
-        
-        if self.any_wall_collisions(piece) or self.any_collisions(piece):
-            return False
         
         share_corner = False
         no_edge_share = True
