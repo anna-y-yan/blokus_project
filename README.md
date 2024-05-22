@@ -18,6 +18,13 @@ the type annotations for the init function. It's in blokus.py, from line 18 to
 24.
 
 ###GUI
+1) Running python3 src/{g,t}ui.py 20 doesn’t correctly 
+display the board, start positions, and initial randomly selected piece. 
+The issue is I didn't add start positions. I have added start positions 
+for the gui.py {int} case. 
+
+2)Same as previous but for python3 src/{g,t}ui.py mono. I mistakenly wrote 
+size = 14 instead of 11. Already fixed. 
 
 ###TUI
 This component received two S scores in Milestone 2.
