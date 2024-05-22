@@ -426,6 +426,13 @@ class Blokus(BlokusBase):
         pieces_not_placed = all_possible_pieces - pieces_placed
 
         score = -sum(len(self.shapes[kind].squares) for kind in pieces_not_placed)
+
+        if len(self.remaining_shapes(player)) == 0:
+            if self.played_shapes(player)[:-1] == ShapeKind.ONE:
+                score += 20
+            else:
+                score += 15
+        
         return score
 
 
