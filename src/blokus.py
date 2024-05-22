@@ -200,12 +200,12 @@ class Blokus(BlokusBase):
     
     def played_shapes(self, player: int) -> list[ShapeKind]:
         """
-        Compute the remaining shapes that aren't played
+        Compute the shapes that have been played
 
         Inputs:
             player: the player to check
         
-        Return [list[ShapeKind]]: the list of shapes that are not played.
+        Return [list[ShapeKind]]: the list of shapes that have been played.
         """
         return list(self._played_shapes[player])
 
@@ -428,7 +428,7 @@ class Blokus(BlokusBase):
         score = -sum(len(self.shapes[kind].squares) for kind in pieces_not_placed)
 
         if len(self.remaining_shapes(player)) == 0:
-            if len(self.played_shapes(player)) != 0 and self.played_shapes(player)[-1] == ShapeKind.ONE:
+            if self.played_shapes(player)[-1] == ShapeKind.ONE: 
                 score += 20
             else:
                 score += 15
