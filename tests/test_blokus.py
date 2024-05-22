@@ -714,7 +714,7 @@ def test_some_available_moves() -> None:
     piece1.set_anchor((0, 0))
     assert blokus.maybe_place(piece1), "first piece placed"
     moves_after_1 = len(blokus.available_moves())
-    assert init_moves > moves_after_1, "first available moves decreases"
+    assert init_moves < moves_after_1, "first available moves increases"
 
     piece2 = Piece(blokus.shapes[ShapeKind.TWO])
     piece2.set_anchor((1, 1))

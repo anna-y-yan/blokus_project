@@ -2,6 +2,7 @@ import sys
 import pygame
 import random
 import click
+import string
 from blokus import Blokus
 from piece import Piece
 from shape_definitions import ShapeKind
@@ -84,10 +85,16 @@ def run_gui(board_size: int, num_players: int, start_positions: set[tuple[int, i
                                 print("Failed to place piece")
                     except Exception as e:
                         print(f"Error: {e}")
-                elif event.key in [pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5, pygame.K_6, pygame.K_7, pygame.K_8, pygame.K_9]:
-                    index = int(event.unicode) - 1
-                    if index < len(game.remaining_shapes(current_player)):
-                        pending_piece_0, pending_piece = get_piece_by_index(game, current_player, index)
+
+                elif event.unicode.upper() in string.ascii_uppercase or event.unicode in '123457': 
+                    value = event.unicode.upper()
+                    click.echo(f"Key pressed: {value}")
+                    previous_piece = pending_piece
+                    pending_piece_0, pending_piece = get_piece_by_value(game, current_player, value)
+                    if pending_piece_0 is None:
+                        click.echo(f"Invalid shape value: {value}")
+                        pending_piece = previous_piece
+
 
         screen.fill(BG_COLOR)
         draw_game_grid(screen, game.grid, start_positions)
@@ -104,27 +111,28 @@ def run_gui(board_size: int, num_players: int, start_positions: set[tuple[int, i
         pygame.display.flip()
     pygame.quit()
 
-def get_piece_by_index(game: Blokus, player: int, index: int) -> tuple[ShapeKind, Optional[Piece]]:
-    """Selects a piece from the remaining pieces of a player based on its index.
+def get_piece_by_value(game: Blokus, player: int, value: str) -> tuple[Optional[ShapeKind], Optional[Piece]]:
+    """Selects a piece from the remaining pieces of a player based on its value.
 
     Args:
         game (Blokus): The game object containing game logic.
         player (int): The player ID.
-        index (int): The index of the piece to select.
+        value (str): The value of the shape to select.
 
     Returns:
         tuple: A tuple containing the shape of the piece and the pending piece.
     """
     remaining_shapes = game.remaining_shapes(player)
-    if 0 <= index < len(remaining_shapes):
-        shape = remaining_shapes[index]
-        piece = Piece(shape)
-        # Set anchor point here
-        mid_point = game.size // 2
-        piece.set_anchor((mid_point, mid_point))
-        return shape, piece
-    else:
-        return None, None
+    for shape_kind in remaining_shapes:
+        if shape_kind.value == value:
+            shape = game.shapes[shape_kind]
+            piece = Piece(shape)
+            mid_point = game.size // 2
+            piece.set_anchor((mid_point, mid_point))
+            return shape_kind, piece
+    return None, None
+
+
 
 def draw_game_grid(screen: pygame.Surface, grid: list[list[Optional[tuple[int, ShapeKind]]]], start_positions: set[tuple[int, int]]) -> None:
     """Draws the game grid with starting positions highlighted in green.
@@ -187,9 +195,10 @@ def draw_bar(screen: pygame.Surface, game: Blokus, font: pygame.font.Font, pendi
         x = start_x + (player - 1) * column_width
         y = start_y
 
-        # Display player number
+        # Display player number with their color if it is their turn
         player_text = f"Player {player}"
-        player_surface = small_font.render(player_text, True, LINE_COLOR)
+        player_color = COLORS[player] if player == game.curr_player else LINE_COLOR
+        player_surface = small_font.render(player_text, True, player_color)
         screen.blit(player_surface, (x, y))
         y += line_height
 
@@ -210,17 +219,14 @@ def draw_bar(screen: pygame.Surface, game: Blokus, font: pygame.font.Font, pendi
 
         for shape in remaining_shapes:
             if shape == pending_piece:
-                if player == game.curr_player:
-                    color = PENDING_COLOR
-                else:
-                    color = COLORS[player]
+                color = PENDING_COLOR if player == game.curr_player else COLORS[player]
             else:
                 color = COLORS[player]
             text_surface = font.render(shape.value, True, color)
             screen.blit(text_surface, (x, y))
             y += line_height
         for shape in played_shapes:
-            color = PLAYED_COLOR 
+            color = PLAYED_COLOR
             text_surface = font.render(shape.value, True, color)
             screen.blit(text_surface, (x, y))
             y += line_height
@@ -299,13 +305,13 @@ def main(num_players, size, start_position, game):
             run_gui(board_size=14, num_players=2, start_positions={(4, 4), (9, 9)}, mode=game)
         elif game == 'classic-2':
             click.echo("Running classic-2 game")
-            run_gui(board_size=20, num_players=2, start_positions={(2, 2), (17, 17)})
+            run_gui(board_size=20, num_players=2, start_positions={(0, 0),  (19, 0),  (0, 19), (19, 19)})
         elif game == 'classic-3':
             click.echo("Running classic-3 game")
-            run_gui(board_size=20, num_players=3, start_positions={(2, 2), (17, 17), (2, 17)})
+            run_gui(board_size=20, num_players=3, start_positions={(0, 0),  (19, 0),  (0, 19), (19, 19)})
         elif game == 'classic-4':
             click.echo("Running classic-4 game")
-            run_gui(board_size=20, num_players=4, start_positions={(2, 2), (17, 17), (2, 17), (17, 2)})
+            run_gui(board_size=20, num_players=4, start_positions={(0, 0),  (19, 0),  (0, 19), (19, 19)})
     else:
         if not start_position:
             start_position = {(4, 4), (9, 9)}
