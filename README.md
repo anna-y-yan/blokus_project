@@ -1,36 +1,24 @@
-# CMSC 14200 Course Project
+How to start game: 
+  - python3 src/tui.py  ~~~ displays a 14x14 board with 2 players 
+  - python3 src/tui.py -n 1 -s 5 -p 0 0   ~~~  displays a 5x5 board with 1 player and (0,0) starting position 
+  - python3 src/tui.py --game=duo  ~~~  default 2-player game 
+  - python3 src/tui.py --game=classic-3  ~~~  classic 3-player game
 
-Team members:
-- TUI: Anna Yan (annayan)
-- QA: Shulin Yan (shuliny)
-- GUI: Mona Mao (xuanhui)
-- Bot: Harry Guo (harryguo)
+  !! If running any of these returns an error, expand terminal window size. 
 
-##Improvements:
 
-###Game Logic
-This component received two N scores in Milestone 2.
-1) Issue with Game Over. We've modified the code to include the last condition,
-where all active players (with remaining shapes) have retired. It's in 
-blokus.py, from line 154 to 164.
-2) Missing type annotations for new functions/methods/attributes. We've added
-the type annotations for the init function. It's in blokus.py, from line 18 to
-24.
+Games Rules: https://en.wikipedia.org/wiki/Blokus
+  - In this version, move piece with arrow keys
+  - Rotate right (R key), rotate left (E key), horizontal reflection (H key)
+  - Press ENTER to place a piece down 
+      - if piece can't be places (invalid move) enter key will do nothing
+  - Press (Q key) to retire
+  - Game is over when everyone has played all pieces or retired. 
+  - Scoring: 
+      - Each player gets a point for every piece NOT on the board (negative score). 
+      - If a player played all pieces, 15-pt bonus.
+      - If last piece placed was a monomino, 24-pt bonus instead. 
+      - Highest score wins. 
+  
+      
 
-###GUI
-1) Running python3 src/{g,t}ui.py 20 doesn’t correctly 
-display the board, start positions, and initial randomly selected piece. 
-The issue is I didn't add start positions. I have added start positions 
-for the gui.py {int} case.please refer to line 355-366. 
-
-2)Same as previous but for python3 src/{g,t}ui.py mono. I mistakenly wrote 
-size = 14 instead of 11. Already fixed. Please see line 347-350
-
-###TUI
-This component received two S scores in Milestone 2.
-
-###Bot
-This component received two S scores in Milestone 2.
-
-###QA
-This component received two S scores in Milestone 2.
